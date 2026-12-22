@@ -4,17 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rank log</title>
-<style>
-  :root { --bg:#0f1220; --card:#191d30; --field:#111527; --line:#2d3352; --ink:#eef0fa; --muted:#a4abc8; --accent:#7c5cff; color-scheme:dark; }
+<style>--line:color-mix(in srgb, var(--accent) 35%, #2d3352); --ink:#eef0fa; --muted:#a4abc8; --accent:#7c5cff; color-scheme:dark; }
   * { box-sizing:border-box; }
   body { margin:0 auto; max-width:34rem; padding:1.5rem 1rem; font:16px/1.5 system-ui,sans-serif; color:var(--ink);
-         background:radial-gradient(circle at top,#262052,var(--bg) 60%) fixed var(--bg); }
+         background:radial-gradient(circle at top,color-mix(in srgb, var(--accent) 30%, var(--bg)),var(--bg) 60%) fixed var(--bg); }
   h1 { text-align:center; font-size:2.2rem; letter-spacing:-.03em; }
   h2 { margin-top:2rem; font-size:1.1rem; color:var(--muted); }
   section { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:1.25rem; }
   input, select, button { width:100%; margin:0 0 .75rem; padding:.75rem; font:inherit; color:var(--ink);
          background:var(--field); border:1px solid var(--line); border-radius:10px; }
-  button { background:var(--accent); border:0; color:#fff; font-weight:700; cursor:pointer; }
+  button { background:var(--accent); border:0; color:var(--button-text, #fff); font-weight:700; cursor:pointer; }
   button:hover { filter:brightness(1.12); }
   button:disabled { opacity:.5; }
   :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
@@ -133,7 +132,18 @@ async function showLatest() {
   let chart;
 let entries = [];
 
+const themes = {
+  'Counter-Strike 2': { accent: '#e59a2f', text: '#14100a' },
+  'Rocket League':    { accent: '#0b6fd3', text: '#ffffff' },
+  'Apex Legends':     { accent: '#c9342f', text: '#ffffff' }
+};
+
 function drawChart() {
+  const q = queues.find(x => x.id == $('queue').value);
+  const theme = themes[q?.games.name] ?? { accent: '#7c5cff', text: '#ffffff' };
+  document.documentElement.style.setProperty('--accent', theme.accent);
+  document.documentElement.style.setProperty('--button-text', theme.text);
+
   const rows = entries
     .filter(r => r.queue_id == $('queue').value && r.rating_value !== null)
     .reverse();
@@ -142,8 +152,9 @@ function drawChart() {
     type: 'line',
     data: {
       labels: rows.map(r => new Date(r.captured_at).toLocaleDateString()),
-           datasets: [{ label: 'Rating', data: rows.map(r => Number(r.rating_value)),
-        borderColor: '#7c5cff', backgroundColor: '#7c5cff33', fill: true, tension: 0.3 }]
+      datasets: [{ label: 'Rating', data: rows.map(r => Number(r.rating_value)),
+        borderColor: theme.accent, backgroundColor: theme.accent + '33',
+        fill: true, tension: 0.3 }]
     }
   });
 }
