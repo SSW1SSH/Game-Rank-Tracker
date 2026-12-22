@@ -5,42 +5,98 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rank log</title>
 <style>
-  :root { --bg:#eef1f6; --ink:#172033; --field:#fff; --line:#aab3c5; --accent:#3346c9; color-scheme:light; }
-  @media (prefers-color-scheme:dark) {
-    :root { --bg:#141a2b; --ink:#e8ecf6; --field:#1e263d; --line:#465171; --accent:#8d9bff; color-scheme:dark; }
-  }
-  body { background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,sans-serif; max-width:26rem; margin:2rem auto; padding:0 1rem; }
-  input, select, button { box-sizing:border-box; width:100%; margin:0 0 .75rem; padding:.65rem; font:inherit; color:var(--ink); background:var(--field); border:1px solid var(--line); border-radius:6px; }
-  button { background:var(--accent); color:var(--bg); border:0; font-weight:600; }
+  :root { --bg:#0f1220; --card:#191d30; --field:#111527; --ink:#eef0fa; --muted:#a4abc8; --accent:#7c5cff; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  html { background-color:var(--bg); }
+  body { margin:0 auto; max-width:34rem; min-height:100vh; padding:1.5rem 1rem; font:16px/1.5 system-ui,sans-serif; color:var(--ink); }
+  body::before { content:""; position:fixed; inset:0; z-index:-1;
+         background:radial-gradient(circle at top, color-mix(in srgb, var(--accent) 40%, var(--bg)), var(--bg) 70%); }
+  h1 { text-align:center; font-size:2.2rem; letter-spacing:-.03em; }
+  h2 { margin-top:2rem; font-size:1.1rem; color:var(--muted); }
+  section { background:var(--card); border:1px solid color-mix(in srgb, var(--accent) 45%, var(--card)); border-radius:16px; padding:1.25rem; }
+  input, select, button { width:100%; margin:0 0 .75rem; padding:.75rem; font:inherit; color:var(--ink);
+         background:var(--field); border:1px solid color-mix(in srgb, var(--accent) 30%, var(--field)); border-radius:10px; }
+  button { background:var(--accent); border:0; color:var(--button-text, #fff); font-weight:700; cursor:pointer; }
+  button:hover { filter:brightness(1.12); }
+  button:disabled { opacity:.5; }
   :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  canvas { margin-top:1rem; }
+  #latest p { background:var(--field); border-left:4px solid var(--accent); border-radius:8px; padding:.75rem 1rem; }
+  #message { text-align:center; color:var(--muted); }
   [hidden] { display:none; }
+    #icon { position:absolute; top:1rem; right:1rem; width:56px; height:56px; object-fit:contain; }
+  #icon[hidden] { display:none; }
+    .tagline { text-align:center; margin-top:0; color:var(--muted); }
+  .carousel { display:flex; overflow:hidden; margin-bottom:1.25rem;
+    mask-image:linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
+  .set { flex:0 0 100%; display:flex; justify-content:space-around; align-items:center; padding:.5rem 0;
+    animation:slide 14s linear infinite; }
+  .set img { width:clamp(36px, 11vw, 56px); aspect-ratio:1; object-fit:contain; }
+  @keyframes slide { to { transform:translateX(-100%); } }
+  @media (prefers-reduced-motion:reduce) { .set { animation:none; } .set[aria-hidden] { display:none; } }
 </style>
 </head>
 <body>
+  
+<img id="icon" alt="" hidden>
+  
 <h1>Rank log</h1>
 
 <section id="login">
+  <p class="tagline">Track your ranks across</p>
+<div class="carousel">
+  <div class="set">
+    <img src="cs2.png" alt="Counter-Strike 2">
+    <img src="rocket-league.png" alt="Rocket League">
+    <img src="apex.png" alt="Apex Legends">
+    <img src="master-duel.png" alt="Yu-Gi-Oh! Master Duel">
+    <img src="mtg-arena.png" alt="MTG Arena">
+  </div>
+  <div class="set" aria-hidden="true">
+    <img src="cs2.png" alt="">
+    <img src="rocket-league.png" alt="">
+    <img src="apex.png" alt="">
+    <img src="master-duel.png" alt="">
+    <img src="mtg-arena.png" alt="">
+  </div>
+</div>
   <input id="email" type="email" placeholder="Email" aria-label="Email">
   <input id="password" type="password" placeholder="Password" aria-label="Password">
   <button id="signIn">Sign in</button>
+  <button id="signUp">Create account</button>
 </section>
 
 <section id="app" hidden>
   <select id="queue" aria-label="Game and queue"></select>
-  <input id="tier" placeholder="Rank (blank for CS2 Premier)" aria-label="Rank">
-  <input id="division" placeholder="Division" aria-label="Division">
+<select id="tier" aria-label="Rank"></select>
+<select id="division" aria-label="Division"></select>
   <input id="rating" type="number" step="any" placeholder="Rating, MMR or RP" aria-label="Rating">
+  <input id="wins" type="number" min="0" step="1" placeholder="Wins this session" aria-label="Wins this session">
+<input id="losses" type="number" min="0" step="1" placeholder="Losses this session" aria-label="Losses this session">
   <button id="save">Save rank</button>
-
-  <h2>Latest ranks</h2>
-  <div id="latest">Loading your ranks</div>
+  
+<canvas id="chart" aria-label="Rating over time"></canvas>
+<canvas id="winChart" aria-label="Win rate over time"></canvas>
+  
+  <select id="view" aria-label="Which ranks to show">
+  <option value="latest">Latest ranks</option>
+  <option value="highest">Highest ranks</option>
+</select>
+  <div id="latest">Loading your ranks</div> 
+  <button id="signOut">Sign out</button> 
 </section>
 
 <p id="message" role="status"></p>
-
+  
+ 
+  
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+  
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
+  
 
+  
 const db = supabase.createClient('https://ixatyuquxknatsnuhcrz.supabase.co', 'sb_publishable_5PpzNQHYRwcoYc7O9WRyMA_zMFs0Yqc');
 
 const $ = id => document.getElementById(id);
@@ -60,6 +116,7 @@ async function start() {
   if (error) return say(error.message);
   queues = data;
   $('queue').replaceChildren(...data.map(q => new Option(`${q.games.name}: ${q.slug}`, q.id)));
+    fillRanks();
   $('login').hidden = true;
   $('app').hidden = false;
   say('');
@@ -68,11 +125,17 @@ async function start() {
 
 $('save').onclick = async () => {
   const q = queues.find(x => x.id == $('queue').value);
-  const account = await db.from('user_game_accounts').select('id')
-    .eq('game_id', q.game_id).limit(1).single();
+  let account = await db.from('user_game_accounts').select('id')
+    .eq('game_id', q.game_id).limit(1).maybeSingle();
+  if (!account.error && !account.data) {
+    account = await db.from('user_game_accounts')
+      .upsert({ game_id: q.game_id, platform_handle: 'Player' },
+              { onConflict: 'user_id,game_id,platform_handle' })
+      .select('id').single();
+  }
   const season = await db.from('seasons').select('id')
     .eq('game_id', q.game_id).eq('is_active', true).single();
-  if (account.error || season.error) return say('No account or active season for this game. Add one in Supabase.');
+  if (account.error || season.error) return say((account.error || season.error).message);
 
   if (!$('tier').value.trim() && !$('rating').value) return say('Enter a rank or a rating first.');
   $('save').disabled = true;
@@ -83,39 +146,221 @@ $('save').onclick = async () => {
     season_id: season.data.id,
     rank_tier: $('tier').value.trim() || null,
     division: $('division').value.trim() || null,
-    rating_value: $('rating').value || null
+    rating_value: $('rating').value || null,
+    wins: $('wins').value || $('losses').value ? Number($('wins').value) : null,
+    losses: $('wins').value || $('losses').value ? Number($('losses').value) : null
   });
   $('save').disabled = false;
   say(error ? error.message : 'Rank saved');
+  if (!error) $('wins').value = $('losses').value = '';
   if (!error) showLatest();
 };
 
 async function showLatest() {
   const { data, error } = await db.from('rank_snapshots')
-    .select('queue_id, rank_tier, division, rating_value, captured_at, seasons!inner(is_active)')
+    .select('queue_id, rank_tier, division, rating_value, wins, losses, captured_at, seasons!inner(is_active)')
     .eq('seasons.is_active', true)
     .is('voided_at', null)
     .order('captured_at', { ascending: false })
     .order('id', { ascending: false });
   if (error) return say(error.message);
+  entries = data;
+  drawChart();
+  drawWinChart();
+  showRanks();
+}
 
+function showRanks() {
+  const highest = $('view').value === 'highest';
   const lines = [];
   for (const q of queues) {
-    const rows = data.filter(r => r.queue_id === q.id);
-    if (!rows.length) continue;
+    let rows = entries.filter(r => r.queue_id === q.id);
+        const game = q.games.name;
+    if (highest) {
+      rows = rows.filter(r => score(r, game) !== null)
+        .sort((a, b) => score(b, game) - score(a, game));
+    }
     const r = rows[0];
-    const ratings = rows.filter(x => x.rating_value !== null).map(x => Number(x.rating_value));
+    if (!r) continue;
     const parts = [r.rank_tier, r.division && `division ${r.division}`,
       r.rating_value !== null && `rating ${r.rating_value}`,
-      ratings.length && `season best ${Math.max(...ratings)}`,
       `logged ${new Date(r.captured_at).toLocaleDateString()}`];
     const line = document.createElement('p');
     line.textContent = `${q.games.name}, ${q.slug}: ${parts.filter(Boolean).join(', ')}`;
     lines.push(line);
   }
-  $('latest').replaceChildren(...(lines.length ? lines : ['No ranks saved this season yet.']));
+  $('latest').replaceChildren(...(lines.length ? lines : ['No ranks to show yet.']));
 }
 
+$('view').onchange = showRanks;
+
+  let chart;
+let entries = [];
+
+const themes = {
+  'Counter-Strike 2': { accent: '#e59a2f', text: '#14100a' },
+  'Rocket League':    { accent: '#0b6fd3', text: '#ffffff' },
+  'Apex Legends':     { accent: '#c9342f', text: '#ffffff' },
+  'Yu-Gi-Oh! Master Duel': { accent: '#8b46c9', text: '#ffffff' },
+  'MTG Arena':             { accent: '#2f7d4a', text: '#ffffff' },
+};
+
+function drawChart() {
+  const q = queues.find(x => x.id == $('queue').value);
+  const theme = themes[q?.games.name] ?? { accent: '#7c5cff', text: '#ffffff' };
+    const icons = {
+    'Counter-Strike 2': 'cs2.png',
+    'Rocket League': 'rocket-league.png',
+    'Apex Legends': 'apex.png',
+    'Yu-Gi-Oh! Master Duel':'master-duel.png',
+    'MTG Arena': 'mtg-arena.png'
+  };
+  if (q) {
+    $('icon').src = icons[q.games.name];
+    $('icon').alt = q.games.name;
+    $('icon').hidden = false;
+  }
+  document.documentElement.style.setProperty('--accent', theme.accent);
+  document.documentElement.style.setProperty('--button-text', theme.text);
+
+  const game = q?.games.name;
+  const rows = entries
+    .filter(r => r.queue_id == $('queue').value && score(r, game) !== null)
+    .reverse();
+  const ladder = ladders[game];
+  chart?.destroy();
+  chart = new Chart($('chart'), {
+    type: 'line',
+    data: {
+      labels: rows.map(r => new Date(r.captured_at).toLocaleDateString()),
+      datasets: [{ label: ladder ? 'Rank' : 'Rating', data: rows.map(r => score(r, game)),
+        borderColor: theme.accent, backgroundColor: theme.accent + '33',
+        fill: true, tension: 0.3 }]
+    },
+    options: ladder ? {
+      scales: { y: { ticks: { stepSize: 1,
+        callback: v => v % 10 === 0 ? ladder.tiers[v / 10] ?? '' : '' } } },
+      plugins: { tooltip: { callbacks: {
+        label: c => `${rows[c.dataIndex].rank_tier} ${rows[c.dataIndex].division ?? ''}` } } }
+    } : {}
+  });
+}
+
+const ladders = {
+  'Yu-Gi-Oh! Master Duel': { divisions: 5,
+    tiers: ['rookie', 'bronze', 'silver', 'gold', 'platinum', 'diamond', 'master'] },
+  'MTG Arena': { divisions: 4,
+    tiers: ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'mythic'] }
+};
+
+function score(r, game) {
+  const ladder = ladders[game];
+  if (!ladder) return r.rating_value === null ? null : Number(r.rating_value);
+  const tier = ladder.tiers.indexOf(r.rank_tier?.trim().toLowerCase());
+  if (tier < 0) return null;
+  const d = Number(r.division);
+  return tier * 10 + (d >= 1 && d <= ladder.divisions ? ladder.divisions + 1 - d : 0);
+}
+
+$('queue').onchange = drawChart;
+
+$('signUp').onclick = async () => {
+  const { data, error } = await db.auth.signUp({
+    email: $('email').value,
+    password: $('password').value,
+    options: { emailRedirectTo: location.origin + location.pathname }
+  });
+  if (error) return say(error.message);
+  if (data.session) return start();
+  say('Check your email to confirm your account.');
+};
+
+$('signOut').onclick = async () => {
+  await db.auth.signOut();
+  location.reload();
+};
+
+  const basic = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond'];
+const roman = ['I', 'II', 'III'];
+const rankLists = {
+  'Counter-Strike 2': { tiers: [] },
+  'Rocket League': {
+    tiers: [...basic, 'Champion', 'Grand Champion']
+      .flatMap(t => roman.map(n => `${t} ${n}`)).concat('Supersonic Legend'),
+    divisions: [1, 2, 3, 4], noDivision: ['Supersonic Legend'] },
+  'Apex Legends': { tiers: ['Rookie', ...basic, 'Master', 'Apex Predator'],
+    divisions: [4, 3, 2, 1], noDivision: ['Master', 'Apex Predator'] },
+  'Yu-Gi-Oh! Master Duel': { tiers: ['Rookie', ...basic, 'Master'],
+    divisions: [5, 4, 3, 2, 1], noDivision: ['Master'] },
+  'MTG Arena': { tiers: [...basic, 'Mythic'],
+    divisions: [4, 3, 2, 1], noDivision: ['Mythic'] }
+};
+
+const currentGame = () => queues.find(x => x.id == $('queue').value)?.games.name;
+
+function fill(id, label, values) {
+  $(id).replaceChildren(new Option(label, ''), ...values.map(v => new Option(v, v)));
+  $(id).hidden = values.length === 0;
+}
+
+function fillRanks() {
+  const game = currentGame();
+  fill('tier', 'Choose rank', rankLists[game]?.tiers ?? []);
+  fillDivisions();
+  $('rating').value = '';
+  $('rating').hidden = Boolean(ladders[game]);
+  $('rating').placeholder = { 'Counter-Strike 2': 'CS Rating',
+    'Rocket League': 'MMR', 'Apex Legends': 'RP' }[game] ?? 'Rating';
+}
+
+function fillDivisions() {
+  const list = rankLists[currentGame()];
+  const tier = $('tier').value;
+  const needed = tier && !list.noDivision.includes(tier);
+  fill('division', 'Choose division', needed ? list.divisions : []);
+}
+
+$('queue').addEventListener('change', fillRanks);
+$('tier').addEventListener('change', fillDivisions);
+
+  let winChart;
+
+function drawWinChart() {
+  const rows = entries
+    .filter(r => r.queue_id == $('queue').value && r.wins + r.losses > 0)
+    .reverse();
+  const points = rows.map((_, i) => {
+    let wins = 0, played = 0;
+    for (let j = i; j >= 0 && played < 20; j--) {
+      wins += rows[j].wins;
+      played += rows[j].wins + rows[j].losses;
+    }
+    return { rate: Math.round(100 * wins / played), played };
+  });
+  const colour = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  winChart?.destroy();
+  winChart = new Chart($('winChart'), {
+    type: 'line',
+    data: {
+      labels: rows.map(r => new Date(r.captured_at).toLocaleDateString()),
+      datasets: [
+        { label: 'Recent win rate %', data: points.map(p => p.rate), borderColor: colour, tension: 0.3 },
+        { label: '50%', data: rows.map(() => 50), borderColor: '#a4abc8', borderDash: [6, 6], pointRadius: 0 }
+      ]
+    },
+    options: {
+      scales: { y: { min: 0, max: 100 } },
+      plugins: { tooltip: { callbacks: {
+        afterLabel: c => c.datasetIndex === 0 ? `${points[c.dataIndex].played} matches` : '' } } }
+    }
+  });
+}
+
+$('queue').addEventListener('change', () => {
+  $('wins').value = $('losses').value = '';
+  drawWinChart();
+});
+  
 db.auth.getSession().then(({ data }) => data.session && start());
 </script>
 </body>
