@@ -138,9 +138,10 @@ function showRanks() {
   const lines = [];
   for (const q of queues) {
     let rows = entries.filter(r => r.queue_id === q.id);
+        const game = q.games.name;
     if (highest) {
-      rows = rows.filter(r => r.rating_value !== null)
-        .sort((a, b) => b.rating_value - a.rating_value);
+      rows = rows.filter(r => score(r, game) !== null)
+        .sort((a, b) => score(b, game) - score(a, game));
     }
     const r = rows[0];
     if (!r) continue;
@@ -181,19 +182,43 @@ function drawChart() {
   document.documentElement.style.setProperty('--accent', theme.accent);
   document.documentElement.style.setProperty('--button-text', theme.text);
 
+  const game = q?.games.name;
   const rows = entries
-    .filter(r => r.queue_id == $('queue').value && r.rating_value !== null)
+    .filter(r => r.queue_id == $('queue').value && score(r, game) !== null)
     .reverse();
+  const ladder = ladders[game];
   chart?.destroy();
   chart = new Chart($('chart'), {
     type: 'line',
     data: {
       labels: rows.map(r => new Date(r.captured_at).toLocaleDateString()),
-      datasets: [{ label: 'Rating', data: rows.map(r => Number(r.rating_value)),
+      datasets: [{ label: ladder ? 'Rank' : 'Rating', data: rows.map(r => score(r, game)),
         borderColor: theme.accent, backgroundColor: theme.accent + '33',
         fill: true, tension: 0.3 }]
-    }
+    },
+    options: ladder ? {
+      scales: { y: { ticks: { stepSize: 1,
+        callback: v => v % 10 === 0 ? ladder.tiers[v / 10] ?? '' : '' } } },
+      plugins: { tooltip: { callbacks: {
+        label: c => `${rows[c.dataIndex].rank_tier} ${rows[c.dataIndex].division ?? ''}` } } }
+    } : {}
   });
+}
+
+const ladders = {
+  'Yu-Gi-Oh! Master Duel': { divisions: 5,
+    tiers: ['rookie', 'bronze', 'silver', 'gold', 'platinum', 'diamond', 'master'] },
+  'MTG Arena': { divisions: 4,
+    tiers: ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'mythic'] }
+};
+
+function score(r, game) {
+  const ladder = ladders[game];
+  if (!ladder) return r.rating_value === null ? null : Number(r.rating_value);
+  const tier = ladder.tiers.indexOf(r.rank_tier?.trim().toLowerCase());
+  if (tier < 0) return null;
+  const d = Number(r.division);
+  return tier * 10 + (d >= 1 && d <= ladder.divisions ? ladder.divisions + 1 - d : 0);
 }
 
 $('queue').onchange = drawChart;
