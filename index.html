@@ -42,7 +42,6 @@
 </section>
 
 <section id="app" hidden>
-  <button id="signOut">Sign out</button>
   <select id="queue" aria-label="Game and queue"></select>
 <select id="tier" aria-label="Rank"></select>
 <select id="division" aria-label="Division"></select>
@@ -50,6 +49,7 @@
   <input id="wins" type="number" min="0" step="1" placeholder="Wins this session" aria-label="Wins this session">
 <input id="losses" type="number" min="0" step="1" placeholder="Losses this session" aria-label="Losses this session">
   <button id="save">Save rank</button>
+ 
   
 <canvas id="chart" aria-label="Rating over time"></canvas>
 <canvas id="winChart" aria-label="Win rate over time"></canvas>
@@ -67,7 +67,9 @@
   
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-
+  
+ <button id="signOut">Sign out</button>
+  
 const db = supabase.createClient('https://ixatyuquxknatsnuhcrz.supabase.co', 'sb_publishable_5PpzNQHYRwcoYc7O9WRyMA_zMFs0Yqc');
 
 const $ = id => document.getElementById(id);
