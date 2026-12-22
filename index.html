@@ -44,8 +44,8 @@
 <section id="app" hidden>
   <button id="signOut">Sign out</button>
   <select id="queue" aria-label="Game and queue"></select>
-  <input id="tier" placeholder="Rank (blank for CS2 Premier)" aria-label="Rank">
-  <input id="division" placeholder="Division" aria-label="Division">
+<select id="tier" aria-label="Rank"></select>
+<select id="division" aria-label="Division"></select>
   <input id="rating" type="number" step="any" placeholder="Rating, MMR or RP" aria-label="Rating">
   <button id="save">Save rank</button>
   
@@ -84,6 +84,7 @@ async function start() {
   if (error) return say(error.message);
   queues = data;
   $('queue').replaceChildren(...data.map(q => new Option(`${q.games.name}: ${q.slug}`, q.id)));
+    fillRanks();
   $('login').hidden = true;
   $('app').hidden = false;
   say('');
@@ -238,6 +239,49 @@ $('signOut').onclick = async () => {
   await db.auth.signOut();
   location.reload();
 };
+
+  const basic = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond'];
+const roman = ['I', 'II', 'III'];
+const rankLists = {
+  'Counter-Strike 2': { tiers: [] },
+  'Rocket League': {
+    tiers: [...basic, 'Champion', 'Grand Champion']
+      .flatMap(t => roman.map(n => `${t} ${n}`)).concat('Supersonic Legend'),
+    divisions: [1, 2, 3, 4], noDivision: ['Supersonic Legend'] },
+  'Apex Legends': { tiers: ['Rookie', ...basic, 'Master', 'Apex Predator'],
+    divisions: [4, 3, 2, 1], noDivision: ['Master', 'Apex Predator'] },
+  'Yu-Gi-Oh! Master Duel': { tiers: ['Rookie', ...basic, 'Master'],
+    divisions: [5, 4, 3, 2, 1], noDivision: ['Master'] },
+  'MTG Arena': { tiers: [...basic, 'Mythic'],
+    divisions: [4, 3, 2, 1], noDivision: ['Mythic'] }
+};
+
+const currentGame = () => queues.find(x => x.id == $('queue').value)?.games.name;
+
+function fill(id, label, values) {
+  $(id).replaceChildren(new Option(label, ''), ...values.map(v => new Option(v, v)));
+  $(id).hidden = values.length === 0;
+}
+
+function fillRanks() {
+  const game = currentGame();
+  fill('tier', 'Choose rank', rankLists[game]?.tiers ?? []);
+  fillDivisions();
+  $('rating').value = '';
+  $('rating').hidden = Boolean(ladders[game]);
+  $('rating').placeholder = { 'Counter-Strike 2': 'CS Rating',
+    'Rocket League': 'MMR', 'Apex Legends': 'RP' }[game] ?? 'Rating';
+}
+
+function fillDivisions() {
+  const list = rankLists[currentGame()];
+  const tier = $('tier').value;
+  const needed = tier && !list.noDivision.includes(tier);
+  fill('division', 'Choose division', needed ? list.divisions : []);
+}
+
+$('queue').addEventListener('change', fillRanks);
+$('tier').addEventListener('change', fillDivisions);
   
 db.auth.getSession().then(({ data }) => data.session && start());
 </script>
