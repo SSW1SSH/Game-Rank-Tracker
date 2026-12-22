@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rank log</title>
+<style>
+  :root { --bg:#eef1f6; --ink:#172033; --field:#fff; --line:#aab3c5; --accent:#3346c9; color-scheme:light; }
+  @media (prefers-color-scheme:dark) {
+    :root { --bg:#141a2b; --ink:#e8ecf6; --field:#1e263d; --line:#465171; --accent:#8d9bff; color-scheme:dark; }
+  }
+  body { background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,sans-serif; max-width:26rem; margin:2rem auto; padding:0 1rem; }
+  input, select, button { box-sizing:border-box; width:100%; margin:0 0 .75rem; padding:.65rem; font:inherit; color:var(--ink); background:var(--field); border:1px solid var(--line); border-radius:6px; }
+  button { background:var(--accent); color:var(--bg); border:0; font-weight:600; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  [hidden] { display:none; }
+</style>
+</head>
+<body>
+<h1>Rank log</h1>
+
+<section id="login">
+  <input id="email" type="email" placeholder="Email" aria-label="Email">
+  <input id="password" type="password" placeholder="Password" aria-label="Password">
+  <button id="signIn">Sign in</button>
+</section>
+
+<section id="app" hidden>
+  <select id="queue" aria-label="Game and queue"></select>
+  <input id="tier" placeholder="Rank (blank for CS2 Premier)" aria-label="Rank">
+  <input id="division" placeholder="Division" aria-label="Division">
+  <input id="rating" type="number" step="any" placeholder="Rating, MMR or RP" aria-label="Rating">
+  <button id="save">Save rank</button>
+
+  <h2>Latest ranks</h2>
+  <div id="latest">Loading your ranks</div>
+</section>
+
+<p id="message" role="status"></p>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+
+const db = supabase.createClient('https://ixatyuquxknatsnuhcrz.supabase.co', 'sb_publishable_5PpzNQHYRwcoYc7O9WRyMA_zMFs0Yqc');
+
+const $ = id => document.getElementById(id);
+const say = text => $('message').textContent = text;
+let queues = [];
+
+$('signIn').onclick = async () => {
+  const { error } = await db.auth.signInWithPassword({
+    email: $('email').value, password: $('password').value
+  });
+  if (error) return say(error.message);
+  start();
+};
+
+async function start() {
+  const { data, error } = await db.from('queues').select('id, slug, game_id, games(name)');
+  if (error) return say(error.message);
+  queues = data;
+  $('queue').replaceChildren(...data.map(q => new Option(`${q.games.name}: ${q.slug}`, q.id)));
+  $('login').hidden = true;
+  $('app').hidden = false;
+  say('');
+  showLatest();
+}
+
+$('save').onclick = async () => {
+  const q = queues.find(x => x.id == $('queue').value);
+  const account = await db.from('user_game_accounts').select('id')
+    .eq('game_id', q.game_id).limit(1).single();
+  const season = await db.from('seasons').select('id')
+    .eq('game_id', q.game_id).eq('is_active', true).single();
+  if (account.error || season.error) return say('No account or active season for this game. Add one in Supabase.');
+
+  if (!$('tier').value.trim() && !$('rating').value) return say('Enter a rank or a rating first.');
+  $('save').disabled = true;
+  const { error } = await db.from('rank_snapshots').insert({
+    account_id: account.data.id,
+    game_id: q.game_id,
+    queue_id: q.id,
+    season_id: season.data.id,
+    rank_tier: $('tier').value.trim() || null,
+    division: $('division').value.trim() || null,
+    rating_value: $('rating').value || null
+  });
+  $('save').disabled = false;
+  say(error ? error.message : 'Rank saved');
+  if (!error) showLatest();
+};
+
+async function showLatest() {
+  const { data, error } = await db.from('rank_snapshots')
+    .select('queue_id, rank_tier, division, rating_value, captured_at, seasons!inner(is_active)')
+    .eq('seasons.is_active', true)
+    .is('voided_at', null)
+    .order('captured_at', { ascending: false })
+    .order('id', { ascending: false });
+  if (error) return say(error.message);
+
+  const lines = [];
+  for (const q of queues) {
+    const rows = data.filter(r => r.queue_id === q.id);
+    if (!rows.length) continue;
+    const r = rows[0];
+    const ratings = rows.filter(x => x.rating_value !== null).map(x => Number(x.rating_value));
+    const parts = [r.rank_tier, r.division && `division ${r.division}`,
+      r.rating_value !== null && `rating ${r.rating_value}`,
+      ratings.length && `season best ${Math.max(...ratings)}`,
+      `logged ${new Date(r.captured_at).toLocaleDateString()}`];
+    const line = document.createElement('p');
+    line.textContent = `${q.games.name}, ${q.slug}: ${parts.filter(Boolean).join(', ')}`;
+    lines.push(line);
+  }
+  $('latest').replaceChildren(...(lines.length ? lines : ['No ranks saved this season yet.']));
+}
+
+db.auth.getSession().then(({ data }) => data.session && start());
+</script>
+</body>
+</html>
