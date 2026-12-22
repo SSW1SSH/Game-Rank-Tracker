@@ -24,9 +24,14 @@
   #latest p { background:var(--field); border-left:4px solid var(--accent); border-radius:8px; padding:.75rem 1rem; }
   #message { text-align:center; color:var(--muted); }
   [hidden] { display:none; }
+    #icon { position:absolute; top:1rem; right:1rem; width:56px; height:56px; object-fit:contain; }
+  #icon[hidden] { display:none; }
 </style>
 </head>
 <body>
+  
+<img id="icon" alt="" hidden>
+  
 <h1>Rank log</h1>
 
 <section id="login">
@@ -44,7 +49,10 @@
   
 <canvas id="chart" aria-label="Rating over time"></canvas>
   
-  <h2>Latest ranks</h2>
+  <select id="view" aria-label="Which ranks to show">
+  <option value="latest">Latest ranks</option>
+  <option value="highest">Highest ranks</option>
+</select>
   <div id="latest">Loading your ranks</div>
 </section>
 
@@ -112,25 +120,33 @@ async function showLatest() {
     .order('captured_at', { ascending: false })
     .order('id', { ascending: false });
   if (error) return say(error.message);
-    entries = data;
+  entries = data;
   drawChart();
+  showRanks();
+}
 
+function showRanks() {
+  const highest = $('view').value === 'highest';
   const lines = [];
   for (const q of queues) {
-    const rows = data.filter(r => r.queue_id === q.id);
-    if (!rows.length) continue;
+    let rows = entries.filter(r => r.queue_id === q.id);
+    if (highest) {
+      rows = rows.filter(r => r.rating_value !== null)
+        .sort((a, b) => b.rating_value - a.rating_value);
+    }
     const r = rows[0];
-    const ratings = rows.filter(x => x.rating_value !== null).map(x => Number(x.rating_value));
+    if (!r) continue;
     const parts = [r.rank_tier, r.division && `division ${r.division}`,
       r.rating_value !== null && `rating ${r.rating_value}`,
-      ratings.length && `season best ${Math.max(...ratings)}`,
       `logged ${new Date(r.captured_at).toLocaleDateString()}`];
     const line = document.createElement('p');
     line.textContent = `${q.games.name}, ${q.slug}: ${parts.filter(Boolean).join(', ')}`;
     lines.push(line);
   }
-  $('latest').replaceChildren(...(lines.length ? lines : ['No ranks saved this season yet.']));
+  $('latest').replaceChildren(...(lines.length ? lines : ['No ranks to show yet.']));
 }
+
+$('view').onchange = showRanks;
 
   let chart;
 let entries = [];
@@ -144,6 +160,16 @@ const themes = {
 function drawChart() {
   const q = queues.find(x => x.id == $('queue').value);
   const theme = themes[q?.games.name] ?? { accent: '#7c5cff', text: '#ffffff' };
+    const icons = {
+    'Counter-Strike 2': 'cs2.png',
+    'Rocket League': 'rocket-league.png',
+    'Apex Legends': 'apex.png'
+  };
+  if (q) {
+    $('icon').src = icons[q.games.name];
+    $('icon').alt = q.games.name;
+    $('icon').hidden = false;
+  }
   document.documentElement.style.setProperty('--accent', theme.accent);
   document.documentElement.style.setProperty('--button-text', theme.text);
 
