@@ -4,15 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rank log</title>
-<style>--line:color-mix(in srgb, var(--accent) 35%, #2d3352); --ink:#eef0fa; --muted:#a4abc8; --accent:#7c5cff; color-scheme:dark; }
+<style>
+  :root { --bg:#0f1220; --card:#191d30; --field:#111527; --ink:#eef0fa; --muted:#a4abc8; --accent:#7c5cff; color-scheme:dark; }
   * { box-sizing:border-box; }
-  body { margin:0 auto; max-width:34rem; padding:1.5rem 1rem; font:16px/1.5 system-ui,sans-serif; color:var(--ink);
-         background:radial-gradient(circle at top,color-mix(in srgb, var(--accent) 30%, var(--bg)),var(--bg) 60%) fixed var(--bg); }
+  html { background-color:var(--bg); }
+  body { margin:0 auto; max-width:34rem; min-height:100vh; padding:1.5rem 1rem; font:16px/1.5 system-ui,sans-serif; color:var(--ink); }
+  body::before { content:""; position:fixed; inset:0; z-index:-1;
+         background:radial-gradient(circle at top, color-mix(in srgb, var(--accent) 40%, var(--bg)), var(--bg) 70%); }
   h1 { text-align:center; font-size:2.2rem; letter-spacing:-.03em; }
   h2 { margin-top:2rem; font-size:1.1rem; color:var(--muted); }
-  section { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:1.25rem; }
+  section { background:var(--card); border:1px solid color-mix(in srgb, var(--accent) 45%, var(--card)); border-radius:16px; padding:1.25rem; }
   input, select, button { width:100%; margin:0 0 .75rem; padding:.75rem; font:inherit; color:var(--ink);
-         background:var(--field); border:1px solid var(--line); border-radius:10px; }
+         background:var(--field); border:1px solid color-mix(in srgb, var(--accent) 30%, var(--field)); border-radius:10px; }
   button { background:var(--accent); border:0; color:var(--button-text, #fff); font-weight:700; cursor:pointer; }
   button:hover { filter:brightness(1.12); }
   button:disabled { opacity:.5; }
