@@ -31,13 +31,17 @@
   <input id="division" placeholder="Division" aria-label="Division">
   <input id="rating" type="number" step="any" placeholder="Rating, MMR or RP" aria-label="Rating">
   <button id="save">Save rank</button>
-
+  
+<canvas id="chart" aria-label="Rating over time"></canvas>
+  
   <h2>Latest ranks</h2>
   <div id="latest">Loading your ranks</div>
 </section>
 
 <p id="message" role="status"></p>
-
+  
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+  
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 
@@ -98,6 +102,8 @@ async function showLatest() {
     .order('captured_at', { ascending: false })
     .order('id', { ascending: false });
   if (error) return say(error.message);
+    entries = data;
+  drawChart();
 
   const lines = [];
   for (const q of queues) {
@@ -115,6 +121,25 @@ async function showLatest() {
   }
   $('latest').replaceChildren(...(lines.length ? lines : ['No ranks saved this season yet.']));
 }
+
+  let chart;
+let entries = [];
+
+function drawChart() {
+  const rows = entries
+    .filter(r => r.queue_id == $('queue').value && r.rating_value !== null)
+    .reverse();
+  chart?.destroy();
+  chart = new Chart($('chart'), {
+    type: 'line',
+    data: {
+      labels: rows.map(r => new Date(r.captured_at).toLocaleDateString()),
+      datasets: [{ label: 'Rating', data: rows.map(r => Number(r.rating_value)) }]
+    }
+  });
+}
+
+$('queue').onchange = drawChart;
 
 db.auth.getSession().then(({ data }) => data.session && start());
 </script>
