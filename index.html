@@ -50,6 +50,7 @@
   <button id="save">Save rank</button>
   
 <canvas id="chart" aria-label="Rating over time"></canvas>
+<canvas id="winChart" aria-label="Win rate over time"></canvas>
   
   <select id="view" aria-label="Which ranks to show">
   <option value="latest">Latest ranks</option>
@@ -114,16 +115,19 @@ $('save').onclick = async () => {
     season_id: season.data.id,
     rank_tier: $('tier').value.trim() || null,
     division: $('division').value.trim() || null,
-    rating_value: $('rating').value || null
+    rating_value: $('rating').value || null,
+    wins: $('wins').value || $('losses').value ? Number($('wins').value) : null,
+    losses: $('wins').value || $('losses').value ? Number($('losses').value) : null
   });
   $('save').disabled = false;
   say(error ? error.message : 'Rank saved');
+  if (!error) $('wins').value = $('losses').value = '';
   if (!error) showLatest();
 };
 
 async function showLatest() {
   const { data, error } = await db.from('rank_snapshots')
-    .select('queue_id, rank_tier, division, rating_value, captured_at, seasons!inner(is_active)')
+    .select('queue_id, rank_tier, division, rating_value, wins, losses, captured_at, seasons!inner(is_active)')
     .eq('seasons.is_active', true)
     .is('voided_at', null)
     .order('captured_at', { ascending: false })
@@ -131,6 +135,7 @@ async function showLatest() {
   if (error) return say(error.message);
   entries = data;
   drawChart();
+  drawWinChart();
   showRanks();
 }
 
@@ -164,7 +169,9 @@ let entries = [];
 const themes = {
   'Counter-Strike 2': { accent: '#e59a2f', text: '#14100a' },
   'Rocket League':    { accent: '#0b6fd3', text: '#ffffff' },
-  'Apex Legends':     { accent: '#c9342f', text: '#ffffff' }
+  'Apex Legends':     { accent: '#c9342f', text: '#ffffff' },
+  'Yu-Gi-Oh! Master Duel': { accent: '#8b46c9', text: '#ffffff' },
+  'MTG Arena':             { accent: '#2f7d4a', text: '#ffffff' },
 };
 
 function drawChart() {
@@ -173,7 +180,9 @@ function drawChart() {
     const icons = {
     'Counter-Strike 2': 'cs2.png',
     'Rocket League': 'rocket-league.png',
-    'Apex Legends': 'apex.png'
+    'Apex Legends': 'apex.png',
+    'Yu-Gi-Oh! Master Duel':'master-duel.png',
+    'MTG Arena': 'mtg-arena.png'
   };
   if (q) {
     $('icon').src = icons[q.games.name];
@@ -282,6 +291,44 @@ function fillDivisions() {
 
 $('queue').addEventListener('change', fillRanks);
 $('tier').addEventListener('change', fillDivisions);
+
+  let winChart;
+
+function drawWinChart() {
+  const rows = entries
+    .filter(r => r.queue_id == $('queue').value && r.wins + r.losses > 0)
+    .reverse();
+  const points = rows.map((_, i) => {
+    let wins = 0, played = 0;
+    for (let j = i; j >= 0 && played < 20; j--) {
+      wins += rows[j].wins;
+      played += rows[j].wins + rows[j].losses;
+    }
+    return { rate: Math.round(100 * wins / played), played };
+  });
+  const colour = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  winChart?.destroy();
+  winChart = new Chart($('winChart'), {
+    type: 'line',
+    data: {
+      labels: rows.map(r => new Date(r.captured_at).toLocaleDateString()),
+      datasets: [
+        { label: 'Recent win rate %', data: points.map(p => p.rate), borderColor: colour, tension: 0.3 },
+        { label: '50%', data: rows.map(() => 50), borderColor: '#a4abc8', borderDash: [6, 6], pointRadius: 0 }
+      ]
+    },
+    options: {
+      scales: { y: { min: 0, max: 100 } },
+      plugins: { tooltip: { callbacks: {
+        afterLabel: c => c.datasetIndex === 0 ? `${points[c.dataIndex].played} matches` : '' } } }
+    }
+  });
+}
+
+$('queue').addEventListener('change', () => {
+  $('wins').value = $('losses').value = '';
+  drawWinChart();
+});
   
 db.auth.getSession().then(({ data }) => data.session && start());
 </script>
