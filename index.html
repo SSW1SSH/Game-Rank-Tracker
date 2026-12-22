@@ -38,9 +38,11 @@
   <input id="email" type="email" placeholder="Email" aria-label="Email">
   <input id="password" type="password" placeholder="Password" aria-label="Password">
   <button id="signIn">Sign in</button>
+  <button id="signUp">Create account</button>
 </section>
 
 <section id="app" hidden>
+  <button id="signOut">Sign out</button>
   <select id="queue" aria-label="Game and queue"></select>
   <input id="tier" placeholder="Rank (blank for CS2 Premier)" aria-label="Rank">
   <input id="division" placeholder="Division" aria-label="Division">
@@ -90,11 +92,17 @@ async function start() {
 
 $('save').onclick = async () => {
   const q = queues.find(x => x.id == $('queue').value);
-  const account = await db.from('user_game_accounts').select('id')
-    .eq('game_id', q.game_id).limit(1).single();
+  let account = await db.from('user_game_accounts').select('id')
+    .eq('game_id', q.game_id).limit(1).maybeSingle();
+  if (!account.error && !account.data) {
+    account = await db.from('user_game_accounts')
+      .upsert({ game_id: q.game_id, platform_handle: 'Player' },
+              { onConflict: 'user_id,game_id,platform_handle' })
+      .select('id').single();
+  }
   const season = await db.from('seasons').select('id')
     .eq('game_id', q.game_id).eq('is_active', true).single();
-  if (account.error || season.error) return say('No account or active season for this game. Add one in Supabase.');
+  if (account.error || season.error) return say((account.error || season.error).message);
 
   if (!$('tier').value.trim() && !$('rating').value) return say('Enter a rank or a rating first.');
   $('save').disabled = true;
@@ -190,6 +198,22 @@ function drawChart() {
 
 $('queue').onchange = drawChart;
 
+$('signUp').onclick = async () => {
+  const { data, error } = await db.auth.signUp({
+    email: $('email').value,
+    password: $('password').value,
+    options: { emailRedirectTo: location.origin + location.pathname }
+  });
+  if (error) return say(error.message);
+  if (data.session) return start();
+  say('Check your email to confirm your account.');
+};
+
+$('signOut').onclick = async () => {
+  await db.auth.signOut();
+  location.reload();
+};
+  
 db.auth.getSession().then(({ data }) => data.session && start());
 </script>
 </body>
