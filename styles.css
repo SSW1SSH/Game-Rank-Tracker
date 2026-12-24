@@ -52,3 +52,5 @@ body:has(#profile:not([hidden])) { display:flex; flex-direction:column; }
   #profile { display:none; order:-1; margin:0 0 1rem; }
   #profile.open { display:block; }
 }
+#profile { background:color-mix(in srgb, var(--accent) 16%, var(--bg)); border:2px solid var(--accent); }
+@media (min-width:56rem) { #menu { display:none !important; } }
