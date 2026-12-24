@@ -21,10 +21,6 @@ HTML, CSS and JavaScript, [Chart.js](https://www.chartjs.org/), [Supabase](https
 3. Optionally add that session's wins and losses.
 4. Click **Save rank**.
 
-## Starting a new season
-
-For each game, set the old season's `is_active` to `false`, then insert a new active season.
-
 ## Current limitations
 
 - Ranks are entered manually.
