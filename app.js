@@ -85,6 +85,10 @@ function setMode(signUp) {
   }
   $('signIn').hidden = signUp;
   $('back').hidden = !signUp;
+  $('email').value = '';
+  $('email').type = signUp ? 'email' : 'text';
+  $('email').placeholder = signUp ? 'Email' : 'Email or username';
+  $('email').setAttribute('aria-label', $('email').placeholder);
   $('password').value = '';
   $('password').autocomplete = signUp ? 'new-password' : 'current-password';
   $('showPassword').checked = false;
@@ -98,8 +102,18 @@ function showPassword() {
 }
 
 async function signIn() {
-  const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
-  if (error) throw error;
+  const login = $('email').value.trim();
+  const password = $('password').value;
+  if (login.includes('@')) {
+    const { error } = await db.auth.signInWithPassword({ email: login, password });
+    if (error) throw error;
+  } else {
+    const { data, error } = await db.functions.invoke('username-login', { body: { username: login, password } });
+    if (error) throw error;
+    if (data.error) return say(data.error);
+    const session = await db.auth.setSession(data);
+    if (session.error) throw session.error;
+  }
   await start();
 }
 
