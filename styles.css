@@ -27,6 +27,11 @@ animation:slide 14s linear infinite; }
 .set img { width:clamp(36px, 11vw, 56px); aspect-ratio:1; object-fit:contain; }
 @keyframes slide { to { transform:translateX(-100%); } }
 @media (prefers-reduced-motion:reduce) { .set { animation:none; } .set[aria-hidden] { display:none; } }
-#app button.quiet { background:transparent; color:var(--muted); border:1px solid var(--muted); }
+#app button.quiet, #profile button.quiet { background:transparent; color:var(--muted); border:1px solid var(--muted); }
 form { margin:0; }
 [hidden], #icon[hidden] { display:none !important; }
+#profile { position:absolute; top:1rem; left:1rem; z-index:2; }
+#profile summary { cursor:pointer; list-style:none; padding:.5rem .75rem; background:var(--card); border-radius:10px; }
+#profile div { position:absolute; width:16rem; margin-top:.5rem; padding:1rem; background:var(--card); border:1px solid var(--accent); border-radius:12px; }
+#profileEmail { margin-top:0; color:var(--muted); overflow-wrap:anywhere; }
+body { padding-top:4.5rem; }

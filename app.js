@@ -2,6 +2,7 @@ import { GAMES } from './config.js';
 import { db, loadQueues, loadEntries, saveEntry, voidEntry } from './data.js';
 import { renderRanks } from './ranks.js';
 import { drawRankChart, drawWinChart } from './charts.js';
+import { showProfile } from './profile.js';
 
 const $ = id => document.getElementById(id);
 const say = text => $('message').textContent = text;
@@ -68,10 +69,12 @@ async function start() {
   $('app').hidden = false;
   say('');
   selectQueue();
+  await showProfile();
 }
 
 $('loginForm').onsubmit = event => {
   event.preventDefault();
+  $('username').required = false;
   busy(event.submitter, async () => {
     const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
     if (error) throw error;
@@ -79,16 +82,31 @@ $('loginForm').onsubmit = event => {
   });
 };
 
-$('signUp').onclick = () => $('loginForm').reportValidity() && busy($('signUp'), async () => {
-  const { data, error } = await db.auth.signUp({
-    email: $('email').value,
-    password: $('password').value,
-    options: { emailRedirectTo: location.origin + location.pathname }
+// The first click reveals the username box; the second creates the account.
+$('signUp').onclick = () => {
+  if ($('username').hidden) {
+    $('username').hidden = false;
+    $('username').required = true;
+    $('username').focus();
+    return;
+  }
+  $('username').required = true;
+  if (!$('loginForm').reportValidity()) return;
+  busy($('signUp'), async () => {
+    const username = $('username').value;
+    const free = await db.rpc('username_available', { name: username });
+    if (free.error) throw free.error;
+    if (!free.data) return say('That username is taken.');
+    const { data, error } = await db.auth.signUp({
+      email: $('email').value,
+      password: $('password').value,
+      options: { data: { username }, emailRedirectTo: location.origin + location.pathname }
+    });
+    if (error) throw error;
+    if (data.session) await start();
+    else say('Check your email to confirm your account.');
   });
-  if (error) throw error;
-  if (data.session) await start();
-  else say('Check your email to confirm your account.');
-});
+};
 
 $('logForm').onsubmit = event => {
   event.preventDefault();
