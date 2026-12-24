@@ -1,0 +1,65 @@
+:root { --bg:#0f1220; --card:#191d30; --field:#111527; --ink:#eef0fa; --muted:#a4abc8; --accent:#7c5cff; color-scheme:dark; }
+* { box-sizing:border-box; }
+html { background-color:var(--bg); }
+body { margin:0 auto; max-width:34rem; min-height:100vh; padding:1.5rem 1rem; font:16px/1.5 system-ui,sans-serif; color:var(--ink); }
+body::before { content:""; position:fixed; inset:0; z-index:-1;
+    background:radial-gradient(circle at top, color-mix(in srgb, var(--accent) 40%, var(--bg)), var(--bg) 70%); }
+h1 { text-align:center; font-size:2.2rem; letter-spacing:-.03em; }
+h2 { margin-top:2rem; font-size:1.1rem; color:var(--muted); }
+section { background:var(--card); border:1px solid color-mix(in srgb, var(--accent) 45%, var(--card)); border-radius:16px; padding:1.25rem; }
+input, select, button { width:100%; margin:0 0 .75rem; padding:.75rem; font:inherit; color:var(--ink);
+    background:var(--field); border:1px solid color-mix(in srgb, var(--accent) 30%, var(--field)); border-radius:10px; }
+button { background:var(--accent); border:0; color:var(--button-text, #fff); font-weight:700; cursor:pointer; }
+button:hover { filter:brightness(1.12); }
+button:disabled { opacity:.5; }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+canvas { margin-top:1rem; }
+#latest p { background:var(--field); border-left:4px solid var(--accent); border-radius:8px; padding:.75rem 1rem; }
+#message { text-align:center; color:var(--muted); }
+[hidden] { display:none; }
+#icon { position:absolute; top:1rem; right:1rem; width:56px; height:56px; object-fit:contain; }
+#icon[hidden] { display:none; }
+.tagline { text-align:center; margin-top:0; color:var(--muted); }
+.carousel { display:flex; overflow:hidden; margin-bottom:1.25rem;
+mask-image:linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
+.set { flex:0 0 100%; display:flex; justify-content:space-around; align-items:center; padding:.5rem 0;
+animation:slide 14s linear infinite; }
+.set img { width:clamp(36px, 11vw, 56px); aspect-ratio:1; object-fit:contain; }
+@keyframes slide { to { transform:translateX(-100%); } }
+@media (prefers-reduced-motion:reduce) { .set { animation:none; } .set[aria-hidden] { display:none; } }
+#app button.quiet, #profile button.quiet, #login button.quiet { background:transparent; color:var(--muted); border:1px solid var(--muted); }
+form { margin:0; }
+[hidden], #icon[hidden] { display:none !important; }
+.check { display:flex; align-items:center; gap:.5rem; margin-bottom:.75rem; color:var(--muted); }
+.check input { width:auto; margin:0; }
+
+#profile { min-width:0; align-self:start; background:var(--card); border:1px solid color-mix(in srgb, var(--accent) 45%, var(--card)); border-radius:16px; padding:1rem; order:2; margin-top:1.5rem; }
+#profile h2 { margin-top:0; color:var(--ink); overflow-wrap:anywhere; }
+#profileEmail { color:var(--muted); overflow-wrap:anywhere; }
+#summaryCards article { background:var(--field); border:2px solid; border-radius:12px; padding:0 .75rem; margin-bottom:.75rem; }
+#summaryCards h3 { display:flex; align-items:center; gap:.5rem; font-size:1rem; }
+#summaryCards img { width:32px; height:32px; object-fit:contain; }
+body:has(#profile:not([hidden])) { display:flex; flex-direction:column; }
+@media (min-width:56rem) {
+  body:has(#profile:not([hidden])) { max-width:60rem; display:grid; grid-template-columns:18rem minmax(0,1fr); gap:1.5rem; align-content:start; }
+  #profile { order:0; margin-top:0; }
+}
+#menu { display:none; }
+@media (max-width:55.99rem) {
+  body:has(#profile:not([hidden])) #menu { display:block; width:auto; position:absolute; top:1rem; left:1rem; }
+  main:has(#menu) h1 { margin-top:0; }
+  body:has(#profile:not([hidden])) { padding-top:5rem; }
+  #profile { display:none; order:-1; margin:0 0 1rem; }
+  #profile.open { display:block; }
+}
+#profile { background:color-mix(in srgb, var(--accent) 16%, var(--bg)); border:2px solid var(--accent); }
+@media (min-width:56rem) { #menu { display:none !important; } }
+h1 small { display:block; font-size:.9rem; letter-spacing:.15em; color:var(--muted); }
+@media (min-width:56rem) {
+  body:has(#profile:not([hidden])) { max-width:none; margin:0; padding:1rem; }
+  body:has(#profile:not([hidden])) main { justify-self:center; width:100%; max-width:34rem; }
+}
+/* An empty right column, as wide as the profile, keeps the tracker centred. */
+@media (min-width:76rem) {
+  body:has(#profile:not([hidden])) { grid-template-columns:18rem minmax(0,1fr) 18rem; }
+}
