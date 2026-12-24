@@ -54,3 +54,8 @@ body:has(#profile:not([hidden])) { display:flex; flex-direction:column; }
 }
 #profile { background:color-mix(in srgb, var(--accent) 16%, var(--bg)); border:2px solid var(--accent); }
 @media (min-width:56rem) { #menu { display:none !important; } }
+h1 small { display:block; font-size:.9rem; letter-spacing:.15em; color:var(--muted); }
+@media (min-width:56rem) {
+  body:has(#profile:not([hidden])) { max-width:none; margin:0; padding:1rem; }
+  body:has(#profile:not([hidden])) main { justify-self:center; width:100%; max-width:34rem; }
+}
