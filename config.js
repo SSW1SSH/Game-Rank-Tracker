@@ -3,6 +3,13 @@ export const SUPABASE_KEY = 'sb_publishable_5PpzNQHYRwcoYc7O9WRyMA_zMFs0Yqc';
 
 const basic = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond'];
 
+const clashLeagues = ['Skeleton', 'Barbarian', 'Archer', 'Wizard', 'Valkyrie',
+  'Witch', 'Golem', 'P.E.K.K.A', 'Titan', 'Dragon', 'Electro'];
+
+// Makes "Skeleton 1", "Skeleton 2" ... up to "Electro 33"
+const clashRanks = clashLeagues.flatMap((name, i) =>
+  [1, 2, 3].map(n => `${name} ${i * 3 + n}`));
+
 // One entry per game. "ladder: true" means the rank itself is graphed (no rating).
 export const GAMES = {
   'Counter-Strike 2': { accent: '#e59a2f', text: '#14100a', icon: 'icons/cs2.png',
@@ -19,5 +26,8 @@ export const GAMES = {
     divisions: [5, 4, 3, 2, 1], noDivision: ['Master'] },
   'MTG Arena': { accent: '#2f7d4a', icon: 'icons/mtg-arena.png', ladder: true,
     tiers: [...basic, 'Mythic'],
-    divisions: [4, 3, 2, 1], noDivision: ['Mythic'] }
+    divisions: [4, 3, 2, 1], noDivision: ['Mythic'] },
+  'Clash of Clans': { accent: '#5a8f29', icon: 'icons/clash-of-clans.png', ladder: true,
+    tiers: ['Unranked', ...clashRanks, 'Legend III', 'Legend II', 'Legend I'],
+    divisions: [], noDivision: [] }
 };
