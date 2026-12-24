@@ -73,41 +73,66 @@ async function start() {
   await showProfile();
 }
 
+// Switches the form between signing in and creating an account.
+let signingUp = false;
+
+function setMode(signUp) {
+  signingUp = signUp;
+  for (const id of ['username', 'confirm']) {
+    $(id).hidden = !signUp;
+    $(id).required = signUp;
+    $(id).value = '';
+  }
+  $('signIn').hidden = signUp;
+  $('back').hidden = !signUp;
+  $('password').value = '';
+  $('password').autocomplete = signUp ? 'new-password' : 'current-password';
+  $('showPassword').checked = false;
+  showPassword();
+  say('');
+}
+
+function showPassword() {
+  const type = $('showPassword').checked ? 'text' : 'password';
+  $('password').type = $('confirm').type = type;
+}
+
+async function signIn() {
+  const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
+  if (error) throw error;
+  await start();
+}
+
+async function createAccount() {
+  if ($('password').value !== $('confirm').value) return say('The passwords do not match.');
+  const username = $('username').value;
+  const free = await db.rpc('username_available', { name: username });
+  if (free.error) throw free.error;
+  if (!free.data) return say('That username is taken.');
+  const { data, error } = await db.auth.signUp({
+    email: $('email').value,
+    password: $('password').value,
+    options: { data: { username }, emailRedirectTo: location.origin + location.pathname }
+  });
+  if (error) throw error;
+  if (data.session) return start();
+  setMode(false);
+  say('Check your email to confirm your account.');
+}
+
 $('loginForm').onsubmit = event => {
   event.preventDefault();
-  $('username').required = false;
-  busy(event.submitter, async () => {
-    const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
-    if (error) throw error;
-    await start();
-  });
+  busy($(signingUp ? 'signUp' : 'signIn'), signingUp ? createAccount : signIn);
 };
 
-// The first click reveals the username box; the second creates the account.
+// The first click opens the sign-up form; the next one submits it.
 $('signUp').onclick = () => {
-  if ($('username').hidden) {
-    $('username').hidden = false;
-    $('username').required = true;
-    $('username').focus();
-    return;
-  }
-  $('username').required = true;
-  if (!$('loginForm').reportValidity()) return;
-  busy($('signUp'), async () => {
-    const username = $('username').value;
-    const free = await db.rpc('username_available', { name: username });
-    if (free.error) throw free.error;
-    if (!free.data) return say('That username is taken.');
-    const { data, error } = await db.auth.signUp({
-      email: $('email').value,
-      password: $('password').value,
-      options: { data: { username }, emailRedirectTo: location.origin + location.pathname }
-    });
-    if (error) throw error;
-    if (data.session) await start();
-    else say('Check your email to confirm your account.');
-  });
+  if (signingUp) return $('loginForm').requestSubmit();
+  setMode(true);
+  $('username').focus();
 };
+$('back').onclick = () => setMode(false);
+$('showPassword').onchange = showPassword;
 
 $('logForm').onsubmit = event => {
   event.preventDefault();
