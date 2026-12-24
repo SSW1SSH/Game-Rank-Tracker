@@ -46,7 +46,9 @@ body:has(#profile:not([hidden])) { display:flex; flex-direction:column; }
 }
 #menu { display:none; }
 @media (max-width:55.99rem) {
-  body:has(#profile:not([hidden])) #menu { display:block; width:auto; }
-  #profile { display:none; order:-1; margin:3.5rem 0 0; }
+  body:has(#profile:not([hidden])) #menu { display:block; width:auto; position:absolute; top:1rem; left:1rem; }
+  main:has(#menu) h1 { margin-top:0; }
+  body:has(#profile:not([hidden])) { padding-top:5rem; }
+  #profile { display:none; order:-1; margin:0 0 1rem; }
   #profile.open { display:block; }
 }
