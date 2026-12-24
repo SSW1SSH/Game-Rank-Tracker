@@ -3,6 +3,7 @@ import { db, loadQueues, loadEntries, saveEntry, voidEntry } from './data.js';
 import { renderRanks } from './ranks.js';
 import { drawRankChart, drawWinChart } from './charts.js';
 import { showProfile } from './profile.js';
+import { renderSummary } from './summary.js';
 
 const $ = id => document.getElementById(id);
 const say = text => $('message').textContent = text;
@@ -35,7 +36,7 @@ function render() {
   const name = queue().games.name;
   drawRankChart(mine(), name);
   drawWinChart(mine(), name);
-  renderRanks($('latest'), queues, entries, $('view').value === 'highest');
+  renderRanks($('latest'), queues, entries, false);
   $('undo').hidden = !mine().length;
 }
 
@@ -142,7 +143,17 @@ $('undo').onclick = () => {
 
 $('queue').onchange = () => { say(''); selectQueue(); };
 $('tier').onchange = fillDivisions;
-$('view').onchange = render;
+
+function showPage(summary) {
+  if (summary) renderSummary($('summaryCards'), queues, entries);
+  $('summary').hidden = !summary;
+  $('app').hidden = summary;
+  $('icon').hidden = summary;
+  $('profile').open = false;
+  say('');
+}
+$('openSummary').onclick = () => showPage(true);
+$('closeSummary').onclick = () => { showPage(false); render(); };
 $('signOut').onclick = async () => { await db.auth.signOut(); location.reload(); };
 
 // Sign-in screen carousel: two identical rows make the loop seamless.

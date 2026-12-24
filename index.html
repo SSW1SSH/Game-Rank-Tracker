@@ -15,6 +15,7 @@
         <input id="newName" aria-label="Username" placeholder="Username" pattern="[A-Za-z0-9_]{3,20}" title="3 to 20 letters, numbers or underscores" required>
         <button>Save username</button>
       </form>
+      <button id="openSummary">My summary</button>
       <button id="signOut" class="quiet">Sign out</button>
     </div>
   </details>
@@ -46,11 +47,14 @@
     <button id="undo" class="quiet">Undo last entry for this queue</button>
     <canvas id="chart" aria-label="Rank over time"></canvas>
     <canvas id="winChart" aria-label="Win rate over time"></canvas>
-    <select id="view" aria-label="Which ranks to show">
-      <option value="latest">Latest ranks</option>
-      <option value="highest">Highest ranks</option>
-    </select>
+    <h2>Latest ranks</h2>
     <div id="latest"></div>
+  </section>
+
+  <section id="summary" hidden>
+    <h2>Highest ranks this season</h2>
+    <div id="summaryCards"></div>
+    <button id="closeSummary">Back to tracker</button>
   </section>
 
   <p id="message" role="status"></p>
