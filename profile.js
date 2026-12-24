@@ -34,5 +34,4 @@ $('nameForm').onsubmit = async event => {
   }
   await showProfile();
   $('message').textContent = 'Username saved';
-  $('profile').open = false;
 };

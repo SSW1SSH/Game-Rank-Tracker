@@ -37,6 +37,7 @@ function render() {
   drawRankChart(mine(), name);
   drawWinChart(mine(), name);
   renderRanks($('latest'), queues, entries, false);
+  renderSummary($('summaryCards'), queues, entries);
   $('undo').hidden = !mine().length;
 }
 
@@ -182,17 +183,10 @@ $('undo').onclick = () => {
 
 $('queue').onchange = () => { say(''); selectQueue(); };
 $('tier').onchange = fillDivisions;
-
-function showPage(summary) {
-  if (summary) renderSummary($('summaryCards'), queues, entries);
-  $('summary').hidden = !summary;
-  $('app').hidden = summary;
-  $('icon').hidden = summary;
-  $('profile').open = false;
-  say('');
-}
-$('openSummary').onclick = () => showPage(true);
-$('closeSummary').onclick = () => { showPage(false); render(); };
+$('menu').onclick = () => {
+  const open = $('profile').classList.toggle('open');
+  $('menu').setAttribute('aria-expanded', open);
+};
 $('signOut').onclick = async () => { await db.auth.signOut(); location.reload(); };
 
 // Sign-in screen carousel: two identical rows make the loop seamless.

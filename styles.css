@@ -30,13 +30,23 @@ animation:slide 14s linear infinite; }
 #app button.quiet, #profile button.quiet, #login button.quiet { background:transparent; color:var(--muted); border:1px solid var(--muted); }
 form { margin:0; }
 [hidden], #icon[hidden] { display:none !important; }
-#profile { position:absolute; top:1rem; left:1rem; z-index:2; }
-#profile summary { cursor:pointer; list-style:none; padding:.5rem .75rem; background:var(--card); border-radius:10px; }
-#profile div { position:absolute; width:16rem; margin-top:.5rem; padding:1rem; background:var(--card); border:1px solid var(--accent); border-radius:12px; }
-#profileEmail { margin-top:0; color:var(--muted); overflow-wrap:anywhere; }
-body { padding-top:4.5rem; }
-#summary article { background:var(--field); border:2px solid; border-radius:12px; padding:0 1rem; margin-bottom:1rem; }
-#summary h3 { display:flex; align-items:center; gap:.6rem; }
-#summary h3 img { width:36px; height:36px; object-fit:contain; }
 .check { display:flex; align-items:center; gap:.5rem; margin-bottom:.75rem; color:var(--muted); }
 .check input { width:auto; margin:0; }
+
+#profile { min-width:0; align-self:start; background:var(--card); border:1px solid color-mix(in srgb, var(--accent) 45%, var(--card)); border-radius:16px; padding:1rem; order:2; margin-top:1.5rem; }
+#profile h2 { margin-top:0; color:var(--ink); overflow-wrap:anywhere; }
+#profileEmail { color:var(--muted); overflow-wrap:anywhere; }
+#summaryCards article { background:var(--field); border:2px solid; border-radius:12px; padding:0 .75rem; margin-bottom:.75rem; }
+#summaryCards h3 { display:flex; align-items:center; gap:.5rem; font-size:1rem; }
+#summaryCards img { width:32px; height:32px; object-fit:contain; }
+body:has(#profile:not([hidden])) { display:flex; flex-direction:column; }
+@media (min-width:56rem) {
+  body:has(#profile:not([hidden])) { max-width:60rem; display:grid; grid-template-columns:18rem minmax(0,1fr); gap:1.5rem; align-content:start; }
+  #profile { order:0; margin-top:0; }
+}
+#menu { display:none; }
+@media (max-width:55.99rem) {
+  body:has(#profile:not([hidden])) #menu { display:block; width:auto; }
+  #profile { display:none; order:-1; margin:3.5rem 0 0; }
+  #profile.open { display:block; }
+}
