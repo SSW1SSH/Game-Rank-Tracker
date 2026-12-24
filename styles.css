@@ -59,3 +59,7 @@ h1 small { display:block; font-size:.9rem; letter-spacing:.15em; color:var(--mut
   body:has(#profile:not([hidden])) { max-width:none; margin:0; padding:1rem; }
   body:has(#profile:not([hidden])) main { justify-self:center; width:100%; max-width:34rem; }
 }
+/* An empty right column, as wide as the profile, keeps the tracker centred. */
+@media (min-width:76rem) {
+  body:has(#profile:not([hidden])) { grid-template-columns:18rem minmax(0,1fr) 18rem; }
+}
