@@ -27,7 +27,7 @@ export const GAMES = {
   'MTG Arena': { accent: '#2f7d4a', icon: 'icons/mtg-arena.png', ladder: true,
     tiers: [...basic, 'Mythic'],
     divisions: [4, 3, 2, 1], noDivision: ['Mythic'] },
-  'Clash of Clans': { accent: '#5a8f29', icon: 'icons/clash-of-clans.png', ladder: true,
+  'Clash of Clans': { accent: '##F57C20', icon: 'icons/clash-of-clans.png', ladder: true,
     tiers: ['Unranked', ...clashRanks, 'Legend III', 'Legend II', 'Legend I'],
     divisions: [], noDivision: [] }
 };
