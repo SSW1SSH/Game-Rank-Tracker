@@ -11,9 +11,11 @@
     <summary>👤 <span id="profileName"></span></summary>
     <div>
       <p id="profileEmail"></p>
-      <form id="nameForm">
+      <button id="editName" type="button">Change username</button>
+      <form id="nameForm" hidden>
         <input id="newName" aria-label="Username" placeholder="Username" pattern="[A-Za-z0-9_]{3,20}" title="3 to 20 letters, numbers or underscores" required>
         <button>Save username</button>
+        <button id="cancelName" type="button" class="quiet">Cancel</button>
       </form>
       <button id="openSummary">My summary</button>
       <button id="signOut" class="quiet">Sign out</button>
