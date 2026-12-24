@@ -1,0 +1,139 @@
+import { GAMES } from './config.js';
+import { db, loadQueues, loadEntries, saveEntry, voidEntry } from './data.js';
+import { renderRanks } from './ranks.js';
+import { drawRankChart, drawWinChart } from './charts.js';
+
+const $ = id => document.getElementById(id);
+const say = text => $('message').textContent = text;
+let queues = [];
+let entries = [];
+
+const queue = () => queues.find(q => q.id == $('queue').value);
+const mine = () => entries.filter(r => r.queue_id === queue().id);
+
+// Runs an action with its button disabled, and shows any error.
+async function busy(button, action) {
+  if (button) button.disabled = true;
+  try { await action(); }
+  catch (error) { say(error.message); }
+  finally { if (button) button.disabled = false; }
+}
+
+function fill(id, label, values) {
+  $(id).replaceChildren(new Option(label, ''), ...values.map(v => new Option(v, v)));
+  $(id).hidden = !values.length;
+}
+
+function fillDivisions() {
+  const game = GAMES[queue().games.name];
+  const tier = $('tier').value;
+  fill('division', 'Choose division', tier && !game.noDivision.includes(tier) ? game.divisions : []);
+}
+
+function render() {
+  const name = queue().games.name;
+  drawRankChart(mine(), name);
+  drawWinChart(mine(), name);
+  renderRanks($('latest'), queues, entries, $('view').value === 'highest');
+  $('undo').hidden = !mine().length;
+}
+
+function selectQueue() {
+  const name = queue().games.name;
+  const game = GAMES[name];
+  fill('tier', 'Choose rank', game.tiers);
+  fillDivisions();
+  for (const id of ['rating', 'wins', 'losses']) $(id).value = '';
+  $('rating').hidden = Boolean(game.ladder);
+  $('rating').placeholder = game.rating ?? '';
+  document.documentElement.style.setProperty('--accent', game.accent);
+  document.documentElement.style.setProperty('--button-text', game.text ?? '#ffffff');
+  Object.assign($('icon'), { src: game.icon, alt: name, hidden: false });
+  localStorage.setItem('queue', queue().id);
+  render();
+}
+
+async function refresh() {
+  entries = await loadEntries();
+  render();
+}
+
+async function start() {
+  queues = (await loadQueues()).filter(q => GAMES[q.games.name]);
+  $('queue').replaceChildren(...queues.map(q => new Option(`${q.games.name}: ${q.slug}`, q.id)));
+  const last = localStorage.getItem('queue');
+  if (queues.some(q => q.id == last)) $('queue').value = last;
+  entries = await loadEntries();
+  $('login').hidden = true;
+  $('app').hidden = false;
+  say('');
+  selectQueue();
+}
+
+$('loginForm').onsubmit = event => {
+  event.preventDefault();
+  busy(event.submitter, async () => {
+    const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
+    if (error) throw error;
+    await start();
+  });
+};
+
+$('signUp').onclick = () => $('loginForm').reportValidity() && busy($('signUp'), async () => {
+  const { data, error } = await db.auth.signUp({
+    email: $('email').value,
+    password: $('password').value,
+    options: { emailRedirectTo: location.origin + location.pathname }
+  });
+  if (error) throw error;
+  if (data.session) await start();
+  else say('Check your email to confirm your account.');
+});
+
+$('logForm').onsubmit = event => {
+  event.preventDefault();
+  const tier = $('tier').value;
+  const rating = $('rating').value;
+  if (!tier && !rating) return say('Choose a rank or enter a rating first.');
+  if (tier && !$('division').hidden && !$('division').value) return say('Choose a division.');
+  const played = $('wins').value || $('losses').value;
+  busy($('save'), async () => {
+    await saveEntry(queue(), {
+      rank_tier: tier || null,
+      division: $('division').value || null,
+      rating_value: rating || null,
+      wins: played ? Number($('wins').value) : null,
+      losses: played ? Number($('losses').value) : null
+    });
+    selectQueue();
+    await refresh();
+    say('Rank saved');
+  });
+};
+
+// Hides the newest entry (it stays in the database, marked as voided).
+$('undo').onclick = () => {
+  const newest = mine()[0];
+  if (!newest || !window.confirm('Remove your newest entry for this queue?')) return;
+  busy($('undo'), async () => {
+    await voidEntry(newest.id);
+    await refresh();
+    say('Entry removed');
+  });
+};
+
+$('queue').onchange = () => { say(''); selectQueue(); };
+$('tier').onchange = fillDivisions;
+$('view').onchange = render;
+$('signOut').onclick = async () => { await db.auth.signOut(); location.reload(); };
+
+// Sign-in screen carousel: two identical rows make the loop seamless.
+const row = Object.entries(GAMES)
+  .map(([name, g]) => `<img src="${g.icon}" alt="${name}">`).join('');
+document.querySelector('.carousel').innerHTML =
+  `<div class="set">${row}</div><div class="set" aria-hidden="true">${row}</div>`;
+
+busy(null, async () => {
+  const { data } = await db.auth.getSession();
+  if (data.session) await start();
+});
