@@ -13,6 +13,10 @@ let entries = [];
 const queue = () => queues.find(q => q.id == $('queue').value);
 const mine = () => entries.filter(r => r.queue_id === queue().id);
 
+// A row holds either a rank or a set of match results.
+const isRank = r => Boolean(r.rank_tier) || r.rating_value !== null;
+const isMatch = r => !isRank(r) && r.wins + r.losses > 0;
+
 // Runs an action with its button disabled, and shows any error.
 async function busy(button, action) {
   if (button) button.disabled = true;
@@ -36,9 +40,10 @@ function render() {
   const name = queue().games.name;
   drawRankChart(mine(), name);
   drawWinChart(mine(), name);
-  renderRanks($('latest'), queues, entries, false);
+  renderRanks($('latest'), queues, entries.filter(isRank), false);
   renderSummary($('summaryCards'), queues, entries);
-  $('undo').hidden = !mine().length;
+  $('undo').hidden = !mine().some(isRank);
+  $('undoMatches').hidden = !mine().some(isMatch);
 }
 
 function pickButton(q, pressed, content) {
@@ -188,14 +193,11 @@ $('logForm').onsubmit = event => {
   const rating = $('rating').value;
   if (!tier && !rating) return say('Choose a rank or enter a rating first.');
   if (tier && !$('division').hidden && !$('division').value) return say('Choose a division.');
-  const played = $('wins').value || $('losses').value;
   busy($('save'), async () => {
     await saveEntry(queue(), {
       rank_tier: tier || null,
       division: $('division').value || null,
-      rating_value: rating || null,
-      wins: played ? Number($('wins').value) : null,
-      losses: played ? Number($('losses').value) : null
+      rating_value: rating || null
     });
     selectQueue();
     await refresh();
@@ -203,16 +205,31 @@ $('logForm').onsubmit = event => {
   });
 };
 
-// Hides the newest entry (it stays in the database, marked as voided).
-$('undo').onclick = () => {
-  const newest = mine()[0];
-  if (!newest || !window.confirm('Remove your newest entry for this queue?')) return;
-  busy($('undo'), async () => {
+$('matchForm').onsubmit = event => {
+  event.preventDefault();
+  const wins = Number($('wins').value);
+  const losses = Number($('losses').value);
+  if (!(wins + losses > 0)) return say('Enter your wins or losses first.');
+  busy($('saveMatches'), async () => {
+    await saveEntry(queue(), { wins, losses });
+    $('matchForm').reset();
+    await refresh();
+    say('Matches saved');
+  });
+};
+
+// Hides the newest entry of one kind (it stays in the database, marked as voided).
+function undoNewest(button, matches, question) {
+  const newest = mine().find(matches);
+  if (!newest || !window.confirm(question)) return;
+  busy(button, async () => {
     await voidEntry(newest.id);
     await refresh();
     say('Entry removed');
   });
-};
+}
+$('undo').onclick = () => undoNewest($('undo'), isRank, 'Remove your newest rank for this queue?');
+$('undoMatches').onclick = () => undoNewest($('undoMatches'), isMatch, 'Remove your newest match result for this queue?');
 
 $('queue').onchange = () => { say(''); selectQueue(); };
 $('tier').onchange = fillDivisions;
