@@ -2,6 +2,15 @@ import { GAMES } from './config.js';
 import { score, day } from './ranks.js';
 
 const charts = {};
+Chart.defaults.color = '#eef0fa';
+Chart.defaults.borderColor = 'rgba(255,255,255,.2)';
+Chart.defaults.font.size = 14;
+Chart.defaults.elements.line.borderWidth = 4;
+Chart.defaults.elements.point.radius = 5;
+
+// Mixes a game's colour with white so lines stand out on the dark background.
+const bright = hex => '#' + hex.slice(1).match(/../g)
+  .map(c => Math.round(parseInt(c, 16) * 0.6 + 255 * 0.4).toString(16).padStart(2, '0')).join('');
 
 function draw(id, rows, datasets, options = {}) {
   charts[id]?.destroy();
@@ -17,7 +26,7 @@ export function drawRankChart(entries, game) {
   const rows = entries.filter(r => score(r, game) !== null).reverse();
   draw('chart', rows,
     [{ label: ladder ? 'Rank' : 'Rating', data: rows.map(r => score(r, game)),
-       borderColor: accent, backgroundColor: accent + '33', fill: true, tension: 0.3 }],
+       borderColor: bright(accent), pointBackgroundColor: '#ffffff', backgroundColor: bright(accent) + '40', fill: true, tension: 0.3 }],
     ladder ? {
       scales: { y: { ticks: { stepSize: 1, callback: v => v % 10 === 0 ? tiers[v / 10] ?? '' : '' } } },
       plugins: { tooltip: { callbacks: {
@@ -37,8 +46,8 @@ export function drawWinChart(entries, game) {
     return { rate: Math.round(100 * wins / played), played };
   });
   draw('winChart', rows, [
-    { label: 'Recent win rate %', data: points.map(p => p.rate), borderColor: GAMES[game].accent, tension: 0.3 },
-    { label: '50%', data: rows.map(() => 50), borderColor: '#a4abc8', borderDash: [6, 6], pointRadius: 0 }
+    { label: 'Recent win rate %', data: points.map(p => p.rate), borderColor: bright(GAMES[game].accent), pointBackgroundColor: '#ffffff', tension: 0.3 },
+    { label: '50%', data: rows.map(() => 50), borderColor: '#ffffff', borderWidth: 2, borderDash: [6, 6], pointRadius: 0 }
   ], {
     scales: { y: { min: 0, max: 100 } },
     plugins: { tooltip: { callbacks: {
