@@ -41,7 +41,37 @@ function render() {
   $('undo').hidden = !mine().length;
 }
 
+function pickButton(q, pressed, content) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.setAttribute('aria-pressed', pressed);
+  button.append(...content);
+  button.onclick = () => {
+    $('queue').value = q.id;
+    say('');
+    selectQueue();
+  };
+  return button;
+}
+
+// Draws the game icons, plus queue buttons when a game has more than one.
+function renderPicker() {
+  const current = queue();
+  const games = [...new Set(queues.map(q => q.games.name))];
+  $('games').replaceChildren(...games.map(name => {
+    const same = name === current.games.name;
+    const q = same ? current : queues.find(x => x.games.name === name);
+    const icon = Object.assign(document.createElement('img'), { src: GAMES[name].icon, alt: '' });
+    const label = Object.assign(document.createElement('span'), { textContent: name });
+    return pickButton(q, same, [icon, label]);
+  }));
+  const modes = queues.filter(q => q.games.name === current.games.name);
+  $('modes').replaceChildren(...modes.map(q => pickButton(q, q.id === current.id, [q.slug])));
+  $('modes').hidden = modes.length < 2;
+}
+
 function selectQueue() {
+  renderPicker();
   const name = queue().games.name;
   const game = GAMES[name];
   fill('tier', 'Choose rank', game.tiers);
@@ -129,7 +159,10 @@ async function createAccount() {
     password: $('password').value,
     options: { data: { username }, emailRedirectTo: location.origin + location.pathname }
   });
+  if (error?.message.includes('already registered')) return say('An account with this email already exists. Go back and sign in.');
   if (error) throw error;
+  // Supabase returns no identities when the email is already registered.
+  if (data.user?.identities?.length === 0) return say('An account with this email already exists. Go back and sign in.');
   if (data.session) return start();
   setMode(false);
   say('Check your email to confirm your account.');

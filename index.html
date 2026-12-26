@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RANK TRACKER by SSW1SSH</title>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <aside id="profile" hidden>
@@ -42,7 +42,9 @@
 
   <section id="app" hidden>
     <form id="logForm">
-      <select id="queue" aria-label="Game and queue"></select>
+      <div id="games" class="picker" role="group" aria-label="Game"></div>
+      <div id="modes" class="picker" role="group" aria-label="Queue"></div>
+      <select id="queue" aria-label="Game and queue" hidden></select>
       <select id="tier" aria-label="Rank"></select>
       <select id="division" aria-label="Division"></select>
       <input id="rating" type="number" step="any" aria-label="Rating">
