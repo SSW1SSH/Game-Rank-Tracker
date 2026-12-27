@@ -103,7 +103,6 @@ function toggle() {
 }
 
 $('friendsTab').onclick = toggle;
-$('closeFriends').onclick = toggle;
 $('addFriend').onsubmit = async event => {
   event.preventDefault();
   const result = await rpc('send_friend_request', { name: $('friendName').value.trim() });
