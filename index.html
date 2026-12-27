@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RANK TRACKER by SSW1SSH</title>
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <aside id="profile" hidden>
@@ -18,7 +18,6 @@
       </form>
     <h3>Highest ranks this season</h3>
     <div id="summaryCards"></div>
-      <button id="openFriends" type="button">Friends</button>
       <button id="signOut" class="quiet">Sign out</button>
   </aside>
   <img id="icon" alt="" hidden>
@@ -65,7 +64,10 @@
     <div id="latest"></div>
   </section>
 
-  <section id="friends" hidden>
+  <p id="message" role="status"></p>
+  </main>
+
+  <aside id="friends" hidden>
     <h2>Friends</h2>
     <form id="addFriend">
       <input id="friendName" placeholder="Friend’s username" aria-label="Friend’s username" autocapitalize="none" required>
@@ -73,11 +75,10 @@
     </form>
     <div id="friendList"></div>
     <div id="comparison"></div>
-    <button id="closeFriends" type="button">Back to tracker</button>
-  </section>
+    <button id="closeFriends" type="button">Hide</button>
+  </aside>
 
-  <p id="message" role="status"></p>
-  </main>
+  <button id="friendsTab" type="button" aria-controls="friends" hidden>👥 Friends</button>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>

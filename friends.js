@@ -28,7 +28,7 @@ async function change(name, id) {
 
 async function list() {
   const friends = await rpc('my_friends');
-  if (!friends) return;
+  if (!friends) return [];
   $('friendList').replaceChildren(...friends.map(f => {
     const row = el('p');
     const status = f.accepted ? '' : f.incoming ? ' wants to be friends' : ' (request sent)';
@@ -41,6 +41,9 @@ async function list() {
     return row;
   }));
   if (!friends.length) $('friendList').textContent = 'No friends yet. Add one by username.';
+  const waiting = friends.filter(f => !f.accepted && f.incoming).length;
+  $('friendsTab').textContent = waiting ? `👥 Friends (${waiting})` : '👥 Friends';
+  return friends;
 }
 
 // Each player's best rank for every game, queue and season, newest season first.
@@ -84,16 +87,23 @@ async function compare(friend) {
   if (!tables.size) $('comparison').append(el('p', 'No ranks to compare yet.'));
 }
 
-function showPage(friends) {
-  $('friends').hidden = !friends;
-  $('app').hidden = friends;
-  $('profile').classList.remove('open');
-  say('');
-  if (friends) list();
+// The panel starts open on wide screens for people with friends or requests.
+const wide = window.matchMedia('(min-width:76rem)');
+
+function show(open) {
+  $('friends').hidden = !open;
+  $('friendsTab').setAttribute('aria-expanded', open);
 }
 
-$('openFriends').onclick = () => showPage(true);
-$('closeFriends').onclick = () => showPage(false);
+function toggle() {
+  const open = $('friends').hidden;
+  localStorage.setItem('friendsOpen', open ? '1' : '0');
+  show(open);
+  if (open) list();
+}
+
+$('friendsTab').onclick = toggle;
+$('closeFriends').onclick = toggle;
 $('addFriend').onsubmit = async event => {
   event.preventDefault();
   const result = await rpc('send_friend_request', { name: $('friendName').value.trim() });
@@ -102,3 +112,16 @@ $('addFriend').onsubmit = async event => {
   $('addFriend').reset();
   list();
 };
+
+let loaded = false;
+db.auth.onAuthStateChange((event, session) => {
+  if (!session || loaded) return;
+  loaded = true;
+  // Run after Supabase has finished handling the sign-in.
+  setTimeout(async () => {
+    $('friendsTab').hidden = false;
+    const friends = await list();
+    const saved = localStorage.getItem('friendsOpen');
+    show(saved ? saved === '1' : wide.matches && friends.length > 0);
+  });
+});
