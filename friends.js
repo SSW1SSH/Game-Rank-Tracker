@@ -1,0 +1,104 @@
+import { db } from './data.js';
+import { GAMES } from './config.js';
+import { score } from './ranks.js';
+
+const $ = id => document.getElementById(id);
+const say = text => $('message').textContent = text;
+const el = (tag, text = '') => Object.assign(document.createElement(tag), { textContent: text });
+
+async function rpc(name, args) {
+  const { data, error } = await db.rpc(name, args);
+  if (error) say(error.message);
+  return error ? null : data;
+}
+
+function button(text, action) {
+  const b = el('button', text);
+  b.type = 'button';
+  b.className = 'small';
+  b.onclick = action;
+  return b;
+}
+
+async function change(name, id) {
+  await rpc(name, { other: id });
+  $('comparison').replaceChildren();
+  await list();
+}
+
+async function list() {
+  const friends = await rpc('my_friends');
+  if (!friends) return;
+  $('friendList').replaceChildren(...friends.map(f => {
+    const row = el('p');
+    const status = f.accepted ? '' : f.incoming ? ' wants to be friends' : ' (request sent)';
+    row.append(el('span', f.username + status));
+    if (f.accepted) row.append(button('Compare', () => compare(f)));
+    else if (f.incoming) row.append(button('Accept', () => change('accept_friend', f.id)));
+    row.append(button(f.accepted ? 'Remove' : f.incoming ? 'Decline' : 'Cancel', () => {
+      if (!f.accepted || window.confirm(`Remove ${f.username}?`)) change('remove_friend', f.id);
+    }));
+    return row;
+  }));
+  if (!friends.length) $('friendList').textContent = 'No friends yet. Add one by username.';
+}
+
+// Each player's best rank for every game, queue and season, newest season first.
+async function compare(friend) {
+  const rows = await rpc('compare_ranks', { other: friend.id });
+  if (!rows) return;
+  rows.sort((a, b) => b.starts_at.localeCompare(a.starts_at));
+  const tables = new Map();
+  for (const r of rows) {
+    if (!GAMES[r.game] || score(r, r.game) === null) continue;
+    const title = `${r.game}: ${r.queue}`;
+    if (!tables.has(title)) tables.set(title, new Map());
+    const seasons = tables.get(title);
+    if (!seasons.has(r.season)) seasons.set(r.season, {});
+    const pair = seasons.get(r.season);
+    const who = r.mine ? 'me' : 'them';
+    if (!pair[who] || score(r, r.game) > score(pair[who], r.game)) pair[who] = r;
+  }
+
+  const show = (r, other) => {
+    if (!r) return '—';
+    const text = GAMES[r.game].ladder || r.rank_tier
+      ? [r.rank_tier, r.division].filter(Boolean).join(' ') : '';
+    const rating = !GAMES[r.game].ladder && r.rating_value !== null ? `${r.rating_value}` : '';
+    const ahead = other && score(r, r.game) > score(other, r.game) ? ' ★' : '';
+    return [text, rating].filter(Boolean).join(', ') + ahead;
+  };
+  const line = (cells, tag = 'td') => {
+    const tr = el('tr');
+    tr.append(...cells.map(c => el(tag, c)));
+    return tr;
+  };
+
+  $('comparison').replaceChildren(el('h2', `You and ${friend.username}`),
+    ...[...tables].flatMap(([title, seasons]) => {
+      const table = el('table');
+      table.append(line(['Season', 'You', friend.username], 'th'),
+        ...[...seasons].map(([season, p]) => line([season, show(p.me, p.them), show(p.them, p.me)])));
+      return [el('h3', title), table];
+    }));
+  if (!tables.size) $('comparison').append(el('p', 'No ranks to compare yet.'));
+}
+
+function showPage(friends) {
+  $('friends').hidden = !friends;
+  $('app').hidden = friends;
+  $('profile').classList.remove('open');
+  say('');
+  if (friends) list();
+}
+
+$('openFriends').onclick = () => showPage(true);
+$('closeFriends').onclick = () => showPage(false);
+$('addFriend').onsubmit = async event => {
+  event.preventDefault();
+  const result = await rpc('send_friend_request', { name: $('friendName').value.trim() });
+  if (result === null) return;
+  say(result);
+  $('addFriend').reset();
+  list();
+};
