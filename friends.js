@@ -20,7 +20,17 @@ function button(text, action) {
   return b;
 }
 
+let shown = null; // id of the friend whose comparison is open
+
+async function toggleComparison(friend) {
+  shown = shown === friend.id ? null : friend.id;
+  $('comparison').replaceChildren();
+  if (shown) await compare(friend);
+  await list();
+}
+
 async function change(name, id) {
+  shown = null;
   await rpc(name, { other: id });
   $('comparison').replaceChildren();
   await list();
@@ -33,7 +43,7 @@ async function list() {
     const row = el('p');
     const status = f.accepted ? '' : f.incoming ? ' wants to be friends' : ' (request sent)';
     row.append(el('span', f.username + status));
-    if (f.accepted) row.append(button('Compare', () => compare(f)));
+    if (f.accepted) row.append(button(shown === f.id ? 'Hide' : 'Compare', () => toggleComparison(f)));
     else if (f.incoming) row.append(button('Accept', () => change('accept_friend', f.id)));
     row.append(button(f.accepted ? 'Remove' : f.incoming ? 'Decline' : 'Cancel', () => {
       if (!f.accepted || window.confirm(`Remove ${f.username}?`)) change('remove_friend', f.id);
