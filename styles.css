@@ -88,3 +88,5 @@ th, td { text-align:left; padding:.4rem; border-bottom:1px solid var(--muted); }
 #friends { padding-top:4.5rem; }
 #icon { right:10rem; }
 @media (min-width:76rem) { #friends { padding-top:1rem; } }
+
+.set img { width:clamp(26px, 7vw, 44px); }
