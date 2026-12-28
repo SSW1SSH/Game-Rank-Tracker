@@ -1,6 +1,7 @@
 import { db } from './data.js';
 import { GAMES } from './config.js';
 import { score } from './ranks.js';
+import { viewFriend } from './friend-view.js';
 
 const $ = id => document.getElementById(id);
 const say = text => $('message').textContent = text;
@@ -29,6 +30,16 @@ async function toggleComparison(friend) {
   await list();
 }
 
+async function openView(friend) {
+  try {
+    say('');
+    await viewFriend(friend);
+    if (!wide.matches) show(false); // the panel would cover the view
+  } catch (error) {
+    say(error.message);
+  }
+}
+
 async function change(name, id) {
   shown = null;
   await rpc(name, { other: id });
@@ -43,7 +54,7 @@ async function list() {
     const row = el('p');
     const status = f.accepted ? '' : f.incoming ? ' wants to be friends' : ' (request sent)';
     row.append(el('span', f.username + status));
-    if (f.accepted) row.append(button(shown === f.id ? 'Hide' : 'Compare', () => toggleComparison(f)));
+    if (f.accepted) row.append(button('View', () => openView(f)), button(shown === f.id ? 'Hide' : 'Compare', () => toggleComparison(f)));
     else if (f.incoming) row.append(button('Accept', () => change('accept_friend', f.id)));
     row.append(button(f.accepted ? 'Remove' : f.incoming ? 'Decline' : 'Cancel', () => {
       if (!f.accepted || window.confirm(`Remove ${f.username}?`)) change('remove_friend', f.id);

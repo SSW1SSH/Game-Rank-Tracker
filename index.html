@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RANK TRACKER by SSW1SSH</title>
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <aside id="profile" hidden>
@@ -62,6 +62,17 @@
     <canvas id="winChart" aria-label="Win rate over time"></canvas>
     <h2>Latest ranks</h2>
     <div id="latest"></div>
+  </section>
+
+  <section id="friendView" hidden>
+    <h2 id="friendTitle"></h2>
+    <button id="closeFriendView" type="button">Back to my tracker</button>
+    <select id="friendQueue" aria-label="Friend’s game and queue"></select>
+    <canvas id="friendChart" aria-label="Friend’s rank over time"></canvas>
+    <h2>Latest ranks</h2>
+    <div id="friendLatest"></div>
+    <h2>Highest ranks this season</h2>
+    <div id="friendBest" class="cards"></div>
   </section>
 
   <p id="message" role="status"></p>
