@@ -17,6 +17,10 @@ export async function showProfile() {
   $('adminLink').hidden = !admin;
 }
 
+$('adminBtn').onclick = () => {
+  location.href = 'admin.html';
+};
+
 $('editName').onclick = () => {
   $('editName').hidden = true;
   $('nameForm').hidden = false;
