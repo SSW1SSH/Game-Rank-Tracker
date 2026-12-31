@@ -99,3 +99,11 @@ th, td { text-align:left; padding:.4rem; border-bottom:1px solid var(--muted); }
 #feed small { color:var(--muted); }
 .chart-title { text-align:center; color:var(--ink); letter-spacing:.15em; margin-bottom:0; }
 .chart-title:has(+ canvas[hidden]) { display:none !important; }
+/* Friends panel: stays in place and scrolls on its own. */
+#friends { overflow-y:auto; overscroll-behavior:contain; }
+@media (min-width:76rem) {
+  #friends { position:sticky; top:4.5rem; max-height:calc(100vh - 5.5rem); }
+}
+@media (max-width:75.99rem) {
+  html:has(#friends:not([hidden])), body:has(#friends:not([hidden])) { overflow:hidden; }
+}
