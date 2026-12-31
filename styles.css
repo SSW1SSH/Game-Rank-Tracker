@@ -97,3 +97,5 @@ th, td { text-align:left; padding:.4rem; border-bottom:1px solid var(--muted); }
 #feed img { width:28px; height:28px; object-fit:contain; }
 #feed p { margin:.25rem 0 0; }
 #feed small { color:var(--muted); }
+.chart-title { text-align:center; color:var(--ink); letter-spacing:.15em; margin-bottom:0; }
+.chart-title:has(+ canvas[hidden]) { display:none !important; }
