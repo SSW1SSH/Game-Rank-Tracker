@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RANK TRACKER by SSW1SSH</title>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <aside id="profile" hidden>
@@ -48,22 +48,51 @@
       <select id="tier" aria-label="Rank"></select>
       <select id="division" aria-label="Division"></select>
       <input id="rating" type="number" step="any" aria-label="Rating">
-      <input id="wins" type="number" min="0" step="1" placeholder="Wins this session" aria-label="Wins this session">
-      <input id="losses" type="number" min="0" step="1" placeholder="Losses this session" aria-label="Losses this session">
       <button id="save">Save rank</button>
     </form>
-    <button id="undo" class="quiet">Undo last entry for this queue</button>
+    <button id="undo" class="quiet">Undo last rank entry</button>
     <canvas id="chart" aria-label="Rank over time"></canvas>
+    <h2>Match results</h2>
+    <form id="matchForm">
+      <input id="wins" type="number" min="0" step="1" placeholder="Wins this session" aria-label="Wins this session">
+      <input id="losses" type="number" min="0" step="1" placeholder="Losses this session" aria-label="Losses this session">
+      <button id="saveMatches">Save matches</button>
+    </form>
+    <button id="undoMatches" class="quiet">Undo last match result</button>
     <canvas id="winChart" aria-label="Win rate over time"></canvas>
     <h2>Latest ranks</h2>
     <div id="latest"></div>
   </section>
 
+  <section id="friendView" hidden>
+    <h2 id="friendTitle"></h2>
+    <button id="closeFriendView" type="button">Back to my tracker</button>
+    <select id="friendQueue" aria-label="Friend’s game and queue"></select>
+    <canvas id="friendChart" aria-label="Friend’s rank over time"></canvas>
+    <h2>Latest ranks</h2>
+    <div id="friendLatest"></div>
+    <h2>Highest ranks this season</h2>
+    <div id="friendBest" class="cards"></div>
+  </section>
+
   <p id="message" role="status"></p>
   </main>
+
+  <aside id="friends" hidden>
+    <h2>Friends</h2>
+    <form id="addFriend">
+      <input id="friendName" placeholder="Friend’s username" aria-label="Friend’s username" autocapitalize="none" required>
+      <button>Send request</button>
+    </form>
+    <div id="friendList"></div>
+    <div id="comparison"></div>
+  </aside>
+
+  <button id="friendsTab" type="button" aria-controls="friends" hidden>👥 Friends</button>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script type="module" src="app.js"></script>
+  <script type="module" src="friends.js"></script>
 </body>
 </html>

@@ -21,10 +21,10 @@ function draw(id, rows, datasets, options = {}) {
   }
 }
 
-export function drawRankChart(entries, game) {
+export function drawRankChart(entries, game, id = 'chart') {
   const { ladder, tiers, accent } = GAMES[game];
   const rows = entries.filter(r => score(r, game) !== null).reverse();
-  draw('chart', rows,
+  draw(id, rows,
     [{ label: ladder ? 'Rank' : 'Rating', data: rows.map(r => score(r, game)),
        borderColor: bright(accent), pointBackgroundColor: '#ffffff', backgroundColor: bright(accent) + '40', fill: true, tension: 0.3 }],
     ladder ? {

@@ -29,5 +29,17 @@ export const GAMES = {
     divisions: [4, 3, 2, 1], noDivision: ['Mythic'] },
   'Clash of Clans': { accent: '#E3840E', icon: 'icons/clash-of-clans.png', ladder: true,
     tiers: ['Unranked', ...clashRanks, 'Legend III', 'Legend II', 'Legend I'],
-    divisions: [], noDivision: [] }
+    divisions: [], noDivision: [] },
+    'Valorant': { accent: '#ff4655', icon: 'icons/valorant.png', ladder: true,
+    tiers: ['Iron', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Ascendant', 'Immortal']
+      .flatMap(t => [1, 2, 3].map(n => `${t} ${n}`)).concat('Radiant'),
+    divisions: [], noDivision: [] },
+  'League of Legends': { accent: '#c89b3c', text: '#14100a', icon: 'icons/league.png', ladder: true,
+    tiers: ['Iron', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Emerald', 'Diamond',
+      'Master', 'Grandmaster', 'Challenger'],
+    divisions: [4, 3, 2, 1], noDivision: ['Master', 'Grandmaster', 'Challenger'] },
+  'Overwatch': { accent: '#f06414', text: '#14100a', icon: 'icons/overwatch.png', ladder: true,
+    tiers: ['Bronze', 'Silver', 'Gold', 'Platinum', 'Emerald', 'Diamond',
+      'Master', 'Grandmaster', 'Champion'],
+    divisions: [5, 4, 3, 2, 1], noDivision: [] }
 };
