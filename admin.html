@@ -262,6 +262,33 @@
     tbody tr:hover {
       background: rgba(255, 255, 255, 0.04);
     }
+    
+.mode-tabs {
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 1.25rem;
+}
+
+.mode-tabs button {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-radius: 9px;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.mode-tabs button[aria-selected="true"] {
+  background: var(--card-accent, var(--accent, #7c5cff));
+  color: #fff;
+  font-weight: 600;
+}
   </style>
 </head>
 <body>
@@ -284,124 +311,127 @@
       </div>
     </div>
 
-    <section class="card card-accent" id="editCard">
-      <div class="card-head">
-        <h2>Edit existing game</h2>
-        <button id="import" type="button" class="quiet" hidden>Import settings from config.js</button>
+<section class="card card-accent" id="editCard">
+  <div class="card-head">
+    <h2 id="gamePanelTitle">Edit existing game</h2>
+    <button id="import" type="button" class="quiet" hidden>Import settings from config.js</button>
+  </div>
+
+  <div class="mode-tabs" role="tablist" aria-label="Game mode">
+    <button id="tabEdit" type="button" role="tab" aria-selected="true">Edit existing game</button>
+    <button id="tabAdd" type="button" role="tab" aria-selected="false">+ Add new game</button>
+  </div>
+
+  <div id="editPane">
+    <div class="picker-row">
+      <select id="game" aria-label="Select game to edit"></select>
+    </div>
+
+    <form id="gameForm">
+      <div class="grid">
+        <label>
+          Game name
+          <input id="name" required>
+        </label>
+        <label>
+          Accent colour
+          <div class="color-row">
+            <input id="accent" type="color" value="#7c5cff">
+            <span id="accentHex" class="color-hex">#7c5cff</span>
+          </div>
+        </label>
+        <label>
+          Icon file path
+          <input id="iconPath" placeholder="icons/game.png" required>
+        </label>
+        <label>
+          Rating name (leave empty if ranks only)
+          <input id="rating" placeholder="e.g. MMR, RP, CS Rating">
+        </label>
+        <label class="full">
+          Ranks, one per line (lowest first)
+          <textarea id="tiers" placeholder="Bronze&#10;Silver&#10;Gold"></textarea>
+        </label>
+        <label>
+          Divisions (worst to best, ending in 1)
+          <input id="divisions" placeholder="4,3,2,1">
+        </label>
+        <label>
+          Ranks with no division (comma separated)
+          <input id="noDivision" placeholder="Master, Grandmaster">
+        </label>
+        <label class="full">
+          Queues (comma separated)
+          <input id="queues" placeholder="Ranked, Duo" required>
+        </label>
       </div>
 
-      <div class="picker-row">
-        <select id="game" aria-label="Select game to edit"></select>
+      <div class="actions">
+        <button type="submit">Save game changes</button>
       </div>
+    </form>
 
-      <form id="gameForm">
-        <div class="grid">
-          <label>
-            Game name
-            <input id="name" required>
-          </label>
-          <label>
-            Accent colour
-            <div class="color-row">
-              <input id="accent" type="color" value="#7c5cff">
-              <span id="accentHex" class="color-hex">#7c5cff</span>
-            </div>
-          </label>
-          <label>
-            Icon file path
-            <input id="iconPath" placeholder="icons/game.png" required>
-          </label>
-          <label>
-            Rating name (leave empty if ranks only)
-            <input id="rating" placeholder="e.g. MMR, RP, CS Rating">
-          </label>
-          <label class="full">
-            Ranks, one per line (lowest first)
-            <textarea id="tiers" placeholder="Bronze&#10;Silver&#10;Gold"></textarea>
-          </label>
-          <label>
-            Divisions (worst to best, ending in 1)
-            <input id="divisions" placeholder="4,3,2,1">
-          </label>
-          <label>
-            Ranks with no division (comma separated)
-            <input id="noDivision" placeholder="Master, Grandmaster">
-          </label>
-          <label class="full">
-            Queues (comma separated)
-            <input id="queues" placeholder="Ranked, Duo" required>
-          </label>
-        </div>
-
-        <div class="actions">
-          <button type="submit">Save game changes</button>
-        </div>
+    <div id="seasonBox" class="season-divider">
+      <div class="card-head" style="margin-bottom:0.65rem;">
+        <h2>Season</h2>
+        <span class="badge">Current: <strong id="current" style="margin-left:0.35rem;"></strong></span>
+      </div>
+      <form id="seasonForm" class="inline-form">
+        <input id="season" placeholder="New season name (e.g. Season 2)" aria-label="New season name" required>
+        <button type="submit">End current &amp; start new</button>
       </form>
+    </div>
+  </div>
 
-      <div id="seasonBox" class="season-divider">
-        <div class="card-head" style="margin-bottom:0.65rem;">
-          <h2>Season</h2>
-          <span class="badge">Current: <strong id="current" style="margin-left:0.35rem;"></strong></span>
-        </div>
-        <form id="seasonForm" class="inline-form">
-          <input id="season" placeholder="New season name (e.g. Season 2)" aria-label="New season name" required>
-          <button type="submit">End current &amp; start new</button>
-        </form>
+  <div id="addPane" hidden>
+    <p class="card-sub">Starts on <strong>Season 1</strong>. Make sure the icon file already exists in your <code>icons/</code> folder before saving.</p>
+
+    <form id="newGameForm">
+      <div class="grid">
+        <label>
+          Game name
+          <input id="newName" placeholder="e.g. Marvel Rivals" required>
+        </label>
+        <label>
+          Accent colour
+          <div class="color-row">
+            <input id="newAccent" type="color" value="#7c5cff">
+            <span id="newAccentHex" class="color-hex">#7c5cff</span>
+          </div>
+        </label>
+        <label>
+          Icon file path
+          <input id="newIconPath" placeholder="icons/new-game.png" required>
+        </label>
+        <label>
+          Rating name (leave empty if ranks only)
+          <input id="newRating" placeholder="e.g. SR, MMR">
+        </label>
+        <label class="full">
+          Ranks, one per line (lowest first)
+          <textarea id="newTiers" placeholder="Bronze&#10;Silver&#10;Gold"></textarea>
+        </label>
+        <label>
+          Divisions (worst to best, ending in 1)
+          <input id="newDivisions" placeholder="3,2,1">
+        </label>
+        <label>
+          Ranks with no division (comma separated)
+          <input id="newNoDivision" placeholder="Eternity, One Above All">
+        </label>
+        <label class="full">
+          Queues (comma separated)
+          <input id="newQueues" placeholder="Competitive" required>
+        </label>
       </div>
-    </section>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Add a new game</h2>
-        <span class="badge">Starts on Season 1</span>
+      <div class="actions">
+        <button type="submit">Add game</button>
+        <button id="resetNewGame" type="reset" class="quiet">Clear form</button>
       </div>
-      <p class="card-sub">Make sure the icon file already exists in your <code>icons/</code> folder before saving.</p>
-
-      <form id="newGameForm">
-        <div class="grid">
-          <label>
-            Game name
-            <input id="newName" placeholder="e.g. Marvel Rivals" required>
-          </label>
-          <label>
-            Accent colour
-            <div class="color-row">
-              <input id="newAccent" type="color" value="#7c5cff">
-              <span id="newAccentHex" class="color-hex">#7c5cff</span>
-            </div>
-          </label>
-          <label>
-            Icon file path
-            <input id="newIconPath" placeholder="icons/new-game.png" required>
-          </label>
-          <label>
-            Rating name (leave empty if ranks only)
-            <input id="newRating" placeholder="e.g. SR, MMR">
-          </label>
-          <label class="full">
-            Ranks, one per line (lowest first)
-            <textarea id="newTiers" placeholder="Bronze&#10;Silver&#10;Gold"></textarea>
-          </label>
-          <label>
-            Divisions (worst to best, ending in 1)
-            <input id="newDivisions" placeholder="3,2,1">
-          </label>
-          <label>
-            Ranks with no division (comma separated)
-            <input id="newNoDivision" placeholder="Eternity, One Above All">
-          </label>
-          <label class="full">
-            Queues (comma separated)
-            <input id="newQueues" placeholder="Competitive" required>
-          </label>
-        </div>
-
-        <div class="actions">
-          <button type="submit">Add game</button>
-          <button id="resetNewGame" type="reset" class="quiet">Clear form</button>
-        </div>
-      </form>
-    </section>
+    </form>
+  </div>
+</section>
 
     <section class="card">
       <div class="card-head">
