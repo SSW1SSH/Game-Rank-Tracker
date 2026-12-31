@@ -14,7 +14,7 @@ export async function showProfile() {
   $('nameForm').hidden = true;
   $('profile').hidden = false;
   const { data: admin } = await db.rpc('is_admin');
-  $('adminLink').hidden = !admin;
+  $('adminBtn').hidden = !admin;
 }
 
 $('adminBtn').onclick = () => {
