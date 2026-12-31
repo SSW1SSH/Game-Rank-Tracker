@@ -41,9 +41,10 @@ function setMode(mode) {
   $('editPane').hidden = adding;
   $('addPane').hidden = !adding;
   $('tabEdit').setAttribute('aria-selected', String(!adding));
-  $('tabAdd').setAttribute('aria-selected', String(adding));$('gamePanelTitle').textContent = adding ? 'Add a new game' : 'Edit existing game';
+  $('tabAdd').setAttribute('aria-selected', String(adding));
+  $('gamePanelTitle').textContent = adding ? 'Add a new game' : 'Edit existing game';
 
-  const color = adding ? $('newAccent').value :$('accent').value;
+  const color = adding ? $('newAccent').value : $('accent').value;
   $('editCard').style.setProperty('--card-accent', color);
   say('');
 }
@@ -56,7 +57,8 @@ function showGame() {
   $('name').value = g?.name ?? '';
   $('accent').value = accent;
   $('accentHex').textContent = accent.toLowerCase();
-  if (!$('editPane').hidden) {$('editCard').style.setProperty('--card-accent', accent);
+  if (!$('editPane').hidden) {
+    $('editCard').style.setProperty('--card-accent', accent);
   }
   $('iconPath').value = c.icon ?? '';
   $('rating').value = c.rating ?? '';
@@ -138,7 +140,8 @@ async function load(selected) {
 
 // Navigation & mode tabs
 $('backBtn').onclick = () => { location.href = 'index.html'; };
-$('tabEdit').onclick = () => setMode('edit');$('tabAdd').onclick = () => setMode('add');
+$('tabEdit').onclick = () => setMode('edit');
+$('tabAdd').onclick = () => setMode('add');
 
 $('game').onchange = () => {
   say('');
@@ -148,18 +151,18 @@ $('game').onchange = () => {
 // Live accent colour previews
 $('accent').oninput = () =>
   syncColor('accent', 'accentHex', val => {
-    if (!$('editPane').hidden)$('editCard').style.setProperty('--card-accent', val);
+    if (!$('editPane').hidden) $('editCard').style.setProperty('--card-accent', val);
   });
 
 $('newAccent').oninput = () =>
   syncColor('newAccent', 'newAccentHex', val => {
-    if (!$('addPane').hidden)$('editCard').style.setProperty('--card-accent', val);
+    if (!$('addPane').hidden) $('editCard').style.setProperty('--card-accent', val);
   });
 
 $('resetNewGame').onclick = () => {
   requestAnimationFrame(() =>
     syncColor('newAccent', 'newAccentHex', val => {
-      if (!$('addPane').hidden)$('editCard').style.setProperty('--card-accent', val);
+      if (!$('addPane').hidden) $('editCard').style.setProperty('--card-accent', val);
     })
   );
 };
@@ -190,4 +193,83 @@ $('gameForm').onsubmit = event => {
       return;
     }
 
-    await rpc('admin_save_
+    await rpc('admin_save_game', { game: g.id, ...payload });
+    await load(payload.game_name);
+    say(`Saved changes to ${payload.game_name}.`, 'ok');
+  });
+};
+
+// Add a new game
+$('newGameForm').onsubmit = event => {
+  event.preventDefault();
+
+  busy(event.submitter, async () => {
+    const payload = readGamePayload({
+      name: 'newName',
+      accent: 'newAccent',
+      icon: 'newIconPath',
+      rating: 'newRating',
+      tiers: 'newTiers',
+      divisions: 'newDivisions',
+      noDivision: 'newNoDivision',
+      queues: 'newQueues'
+    });
+
+    if (games.some(g => g.name.toLowerCase() === payload.game_name.toLowerCase())) {
+      return say(`"${payload.game_name}" already exists. Switch to Edit to update it.`, 'error');
+    }
+
+    await rpc('admin_save_game', { game: null, ...payload });
+    $('newGameForm').reset();
+    syncColor('newAccent', 'newAccentHex');
+    await load(payload.game_name);
+    setMode('edit');
+    say(`Added "${payload.game_name}" and started Season 1.`, 'ok');
+  });
+};
+
+// Start a new season
+$('seasonForm').onsubmit = event => {
+  event.preventDefault();
+  const g = current();
+  if (!g) return;
+  const label = $('season').value.trim();
+  if (!label) return say('Enter a new season name.', 'error');
+  if (!confirm(`End "${g.season ?? 'none'}" and start "${label}" for ${g.name}?`)) return;
+
+  busy(event.submitter, async () => {
+    await rpc('admin_new_season', { game: g.id, season_label: label });
+    $('seasonForm').reset();
+    await load(g.name);
+    say(`Started "${label}" for ${g.name}.`, 'ok');
+  });
+};
+
+// One-time import from config.js
+$('import').onclick = () => {
+  busy($('import'), async () => {
+    const toImport = games.filter(g => !g.config?.tiers?.length && GAMES[g.name]);
+    for (const g of toImport) {
+      await rpc('admin_save_game', {
+        game: g.id,
+        game_name: g.name,
+        config: { divisions: [], noDivision: [], tiers: [], ...GAMES[g.name] },
+        queue_names: g.queues ?? []
+      });
+    }
+    await load();
+    say('Settings imported from config.js.', 'ok');
+  });
+};
+
+// Initial session check and load
+busy(null, async () => {
+  const { data, error } = await db.auth.getSession();
+  if (error) throw error;
+  if (!data.session) {
+    say('Sign in on the tracker first, then reload this page.', 'error');
+    return;
+  }
+  await load();
+  setMode('edit');
+});
