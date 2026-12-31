@@ -47,7 +47,27 @@ async function change(name, id) {
   await list();
 }
 
+async function loadFeed() {
+  const updates = await rpc('friend_feed');
+  if (!updates) return;
+  const cards = updates.filter(u => GAMES[u.game]).map(u => {
+    const { accent, icon, ladder, rating } = GAMES[u.game];
+    const card = el('article');
+    card.style.borderColor = accent;
+    const title = el('h3');
+    title.append(Object.assign(el('img'), { src: icon, alt: u.game }), el('span', u.username));
+    const rank = [u.rank_tier, u.division,
+      !ladder && u.rating_value !== null && `${u.rating_value} ${rating ?? ''}`];
+    card.append(title,
+      el('p', `${u.queue}: ${rank.filter(Boolean).join(' ')}`),
+      el('small', new Date(u.captured_at).toLocaleDateString()));
+    return card;
+  });
+  $('feed').replaceChildren(...(cards.length ? cards : ['No updates from friends yet.']));
+}
+
 async function list() {
+  loadFeed();
   const friends = await rpc('my_friends');
   if (!friends) return [];
   $('friendList').replaceChildren(...friends.map(f => {

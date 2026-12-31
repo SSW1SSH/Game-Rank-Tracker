@@ -3,6 +3,7 @@ import { db, loadQueues, loadEntries, saveEntry, voidEntry } from './data.js';
 import { renderRanks } from './ranks.js';
 import { drawRankChart, drawWinChart } from './charts.js';
 import { showProfile } from './profile.js';
+import { renderHistory } from './history.js';
 import { renderSummary } from './summary.js';
 
 const $ = id => document.getElementById(id);
@@ -40,6 +41,7 @@ function render() {
   const name = queue().games.name;
   drawRankChart(mine(), name);
   drawWinChart(mine(), name);
+  renderHistory(queue());
   renderRanks($('latest'), queues, entries.filter(isRank), false);
   renderSummary($('summaryCards'), queues, entries);
   $('undo').hidden = !mine().some(isRank);
