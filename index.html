@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RANK TRACKER by SSW1SSH</title>
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
   <aside id="profile" hidden>
@@ -51,6 +51,7 @@
       <button id="save">Save rank</button>
     </form>
     <button id="undo" class="quiet">Undo last rank entry</button>
+    <h2 class="chart-title">RANK</h2>
     <canvas id="chart" aria-label="Rank over time"></canvas>
     <h2>Match results</h2>
     <form id="matchForm">
@@ -59,7 +60,13 @@
       <button id="saveMatches">Save matches</button>
     </form>
     <button id="undoMatches" class="quiet">Undo last match result</button>
+    <h2 class="chart-title">WIN %</h2>
     <canvas id="winChart" aria-label="Win rate over time"></canvas>
+    <h2 class="chart-title">PEAK RANK BY SEASON</h2>
+    <canvas id="peakChart" aria-label="Peak rank by season"></canvas>
+    <div id="peakList"></div>
+    <h2 class="chart-title">WIN % BY SEASON</h2>
+    <canvas id="seasonWinChart" aria-label="Win rate by season"></canvas>
     <h2>Latest ranks</h2>
     <div id="latest"></div>
   </section>
