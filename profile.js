@@ -13,6 +13,8 @@ export async function showProfile() {
   $('editName').hidden = Boolean(data?.name_changed);
   $('nameForm').hidden = true;
   $('profile').hidden = false;
+  const { data: admin } = await db.rpc('is_admin');
+  $('adminLink').hidden = !admin;
 }
 
 $('editName').onclick = () => {
