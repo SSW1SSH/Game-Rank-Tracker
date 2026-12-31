@@ -1,3 +1,4 @@
+import './games.js';
 import { GAMES } from './config.js';
 import { db, loadQueues, loadEntries, saveEntry, voidEntry } from './data.js';
 import { renderRanks } from './ranks.js';
