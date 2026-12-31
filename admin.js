@@ -71,7 +71,8 @@ $('gameForm').onsubmit = async event => {
     queue_names: list($('queues').value)
   });
   await load(name);
-  say('Game saved');
+  setMode('edit');
+  say(`Added "${payload.game_name}"`, 'ok');
 };
 
 $('seasonForm').onsubmit = async event => {
