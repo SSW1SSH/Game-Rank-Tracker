@@ -94,6 +94,27 @@ $('import').onclick = async () => {
   say('Settings imported');
 };
 
+function setMode(mode) {
+  const adding = mode === 'add';
+  $('editPane').hidden = adding;
+  $('addPane').hidden = !adding;
+  $('tabEdit').setAttribute('aria-selected', String(!adding));
+  $('tabAdd').setAttribute('aria-selected', String(adding));
+  $('gamePanelTitle').textContent = adding ? 'Add a new game' : 'Edit existing game';
+
+  const color = adding ? $('newAccent').value : $('accent').value;
+  $('editCard').style.setProperty('--card-accent', color);
+  say('');
+}
+
+$('newAccent').oninput = () =>
+  syncColor('newAccent', 'newAccentHex', val => {
+    if (!$('addPane').hidden) $('editCard').style.setProperty('--card-accent', val);
+  });
+
+$('tabEdit').onclick = () => setMode('edit');
+$('tabAdd').onclick = () => setMode('add');
+
 const { data } = await db.auth.getSession();
 if (!data.session) say('Sign in on the tracker first, then reload this page.');
 else load().then(() => say('')).catch(() => {});
