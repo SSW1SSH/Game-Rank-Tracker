@@ -289,6 +289,11 @@
   color: #fff;
   font-weight: 600;
 }
+
+    /* styles.css makes every button full width; undo that here */
+    button { width: auto; margin: 0; }
+    button.quiet { background: transparent; color: var(--muted); border: 1px solid var(--muted); }
+    .card-sub code { color: var(--ink); }
   </style>
 </head>
 <body>
@@ -362,7 +367,8 @@
         </label>
         <label class="full">
           Queues (comma separated)
-          <input id="queues" placeholder="Ranked, Duo" required>
+          <input id="queues" placeholder="ranked, duo" required>
+          <small>You can add queues here. Removing one from this list does not delete it.</small>
         </label>
       </div>
 

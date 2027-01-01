@@ -91,6 +91,7 @@ function readGamePayload(ids, existingTextColor = '#ffffff') {
   if (!name) throw new Error('Enter a game name.');
   if (!icon) throw new Error('Enter an icon file path.');
   if (!queues.length) throw new Error('Enter at least one queue.');
+  if (!rating && !tiers.length) throw new Error('A ranks-only game needs at least one rank.');
   if (divisions.length !== rawDivisions.length) {
     throw new Error('Divisions must be numbers separated by commas (e.g. 4,3,2,1).');
   }
@@ -125,7 +126,7 @@ async function load(selected) {
   if (match) $('game').value = match.id;
   showGame();
 
-  const needsImport = games.some(g => !g.config?.tiers?.length && GAMES[g.name]);
+  const needsImport = games.some(g => !g.config?.tiers && GAMES[g.name]);
   $('import').hidden = !needsImport;
 
   const date = value => value ? new Date(value).toLocaleDateString() : '—';
@@ -248,7 +249,7 @@ $('seasonForm').onsubmit = event => {
 // One-time import from config.js
 $('import').onclick = () => {
   busy($('import'), async () => {
-    const toImport = games.filter(g => !g.config?.tiers?.length && GAMES[g.name]);
+    const toImport = games.filter(g => !g.config?.tiers && GAMES[g.name]);
     for (const g of toImport) {
       await rpc('admin_save_game', {
         game: g.id,
